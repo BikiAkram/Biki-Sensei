@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Biki Sensei | Japanese Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Hind+Siliguri:wght@400;500;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text-main: #0F172A;
+      --text-sub: #64748B;
+      --accent: #2563EB;
+      --accent-light: #DBEAFE;
+    }
+
+    body.dark-theme {
+      --bg: #0F172A;
+      --card: #1E293B;
+      --border: #334155;
+      --text-main: #F8FAFC;
+      --text-sub: #94A3B8;
+      --accent: #3B82F6;
+      --accent-light: #1E3A8A;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass-nav {
+      background: rgba(var(--bg), 0.8);
+      backdrop-filter: blur(12px);
+    }
+
+    .bento-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      transition: transform 0.2s;
+    }
+
+    .bento-item:active {
+      transform: scale(0.97);
+    }
+
+    .lesson-chip {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-badge {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    /* Hide scrollbars but allow scrolling */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+
+    .preserve-3d {
+      transform-style: preserve-3d;
+    }
+
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    .flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+
+<body class="pb-24">
+  <div id="app-header"
+    class="flex items-center justify-between p-4 bg-white dark:bg-slate-900 sticky top-0 z-50 transition-colors duration-300">
+
+    <!-- Back Button (Invisible by default) -->
+    <button id="backBtn" onclick="goBack()" class="invisible p-2 bg-slate-50 dark:bg-slate-800 rounded-full w-10 h-10 flex items-center justify-center active:scale-90 transition-transform">
+    <i class="fas fa-arrow-left text-sm dark:text-white"></i>
+  </button>
+
+    <h1 class="font-black text-slate-800 dark:text-white tracking-tighter">BIKI SENSEI</h1>
+
+    <!-- Theme Toggle -->
+    <button onclick="toggleDarkMode()" class="p-2 bg-slate-50 dark:bg-slate-800 rounded-xl w-10 h-10 flex items-center justify-center active:rotate-12 transition-all">
+    <i id="themeIcon" class="fas fa-moon dark:text-yellow-400 text-slate-600"></i>
+  </button>
+  </div>
+
+  <!-- This is likely where your current content renders -->
+  <div id="app-content"></div>
+
+  <!-- Sticky Header -->
+  <header
+    class="sticky top-0 z-50 px-4 py-4 flex justify-between items-center glass-nav border-b border-[var(--border)]">
+    <div class="flex items-center gap-3">
+      <div onclick="renderDashboard()"
+        class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+        <i class="fas fa-graduation-cap"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-extrabold leading-none">Biki Sensei</h1>
+        <span id="nav-indicator" class="text-[10px] text-blue-500 font-bold uppercase tracking-widest">Dashboard</span>
+      </div>
+    </div>
+    <button id="themeToggle" class="p-2 rounded-full bg-[var(--card)] border border-[var(--border)]">
+    <i class="fas fa-moon text-blue-500"></i>
+  </button>
+  </header>
+
+  <!-- Breadcrumb -->
+  <nav id="breadcrumb" class="px-5 py-2 text-[11px] text-[var(--text-sub)] font-medium flex gap-2 items-center"></nav>
+
+  <!-- Main App Container -->
+  <main id="appContent" class="px-4 py-2 space-y-6 fade-in"></main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 z-50 glass-nav border-t border-[var(--border)] px-6 py-3 pb-8">
+    <div class="flex justify-between items-center max-w-md mx-auto">
+      <button onclick="renderDashboard()" class="flex flex-col items-center gap-1 opacity-50 hover:opacity-100 transition-opacity">
+      <i class="fas fa-home text-xl text-blue-500"></i>
+      <span class="text-[9px] font-bold">HOME</span>
+    </button>
+      <button onclick="renderCategoryMenu('vocab')" class="flex flex-col items-center gap-1 opacity-50 hover:opacity-100">
+      <i class="fas fa-book-sparkles text-xl text-emerald-500"></i>
+      <span class="text-[9px] font-bold">VOCAB</span>
+    </button>
+      <button onclick="renderCategoryMenu('grammar')" class="flex flex-col items-center gap-1 opacity-50 hover:opacity-100">
+      <i class="fas fa-diagram-project text-xl text-violet-500"></i>
+      <span class="text-[9px] font-bold">GRAMMAR</span>
+    </button>
+      <button onclick="renderCategoryMenu('kanji')" class="flex flex-col items-center gap-1 opacity-50 hover:opacity-100">
+      <i class="fas fa-pen-nib text-xl text-orange-500"></i>
+      <span class="text-[9px] font-bold">KANJI</span>
+    </button>
+      <button onclick="renderExamMode()" class="flex flex-col items-center gap-1 opacity-50 hover:opacity-100">
+  <i class="fas fa-vial text-xl text-rose-500"></i>
+  <span class="text-[9px] font-bold">EXAM</span>
+</button>
+    </div>
+  </nav>
+
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    const appContent = {
+  intro: {
+    title: "জাপানি বর্ণমালা পরিচয়",
+    vowels: "আ, ই, উ, এ, ও",
+    funFact: "জাপানিজ বর্ণমালায় 'ল' নেই। যেমন: বাংলাদেশ → বাংগুরাদেসু।",
+    kanjiNote: "N5 Level এর জন্য ১২০টি কানজি অক্ষর পড়তে হয়।",
+    tsuUsage: "つ (ৎসু) ছোট আকারে থাকলে বর্ণটির দ্বৈত উচ্চারণ হয়। যেমন: いっか (ইক্কা)।"
+  },
+  examTips: {
+    kanjiCategories: [
+      { cat: "Numbers", items: "一, 二, 三, 四, 五, 六, 七, 八, 九, 十, 百, 千, 万, 円" },
+      { cat: "Time", items: "日, 月, 火, 水, 木, 金, 土, 年, 今, 分, 時, 週, 先, 来" },
+      { cat: "Nature", items: "山, 川, 田, 天, 気, 雨, 上, 下, 中, 右, 左, 北, 南, 東, 西" }
+    ],
+    listeningTips: [
+      "Look at photos first (ছবিগুলো আগে দেখুন).",
+      "Focus on markers like Demo, Desukara, Sorekara.",
+      "Watch for negative endings (Masen/Masendhita).",
+      "Take small notes during the audio."
+    ]
+  },
+  userGuide: [
+    "Lessons – Mark them done as you study.",
+    "Audio – Click the speaker icon for pronunciation.",
+    "Flashcards – Practice vocabulary interactively.",
+    "Search – Find words quickly in any lesson.",
+    "Kanji – Study N5 Kanji day by day."
+  ]
+};
+// ======================== DATA ENGINE ========================
+// We'll store all 2466+ lines of data in this structured object
+const DB = {
+  grammar: {},
+  vocab: {},
+  kanji: {},
+  meta: {
+    counts: { grammar: 25, vocab: 25, kanji: 20 }
+  }
+};
+
+// ======================== DATA INJECTION (Lessons 1-5 Example) ========================
+DB.grammar[1] = [
+  { p: "[N1] は [N2] です", e: "N1 হয় N2। সাধারণ পরিচয়।", ex: "わたし は タニヤ です (আমি তানিয়া)" },
+  { p: "[Sentence] か", e: "বাক্যের শেষে 'か' যোগ করলে তা প্রশ্নবোধক হয়ে যায়।", ex: "ミラーさん は ですか (মি. মিরার কি?)" }
+];
+
+// ... [Continue injecting remaining lesson data from your provided source here] ...
+
+// ======================== CORE UI RENDERERS ========================
+const app = document.getElementById('appContent');
+const navLabel = document.getElementById('nav-indicator');
+
+function renderDashboard() {
+  navLabel.innerText = "Dashboard";
+  updateBreadcrumb(['Home']);
+  app.innerHTML = `
+    <div class="grid grid-cols-2 gap-4">
+      <div onclick="renderCategoryMenu('vocab')" class="bento-item p-5 border-l-4 border-emerald-500">
+        <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center mb-3">
+          <i class="fas fa-language text-xl"></i>
+        </div>
+        <h3 class="font-bold text-sm">Vocabulary</h3>
+        <p class="text-[10px] text-[var(--text-sub)]">25 Lessons</p>
+      </div>
+      <div onclick="renderCategoryMenu('grammar')" class="bento-item p-5 border-l-4 border-violet-500">
+        <div class="w-10 h-10 bg-violet-100 text-violet-600 rounded-lg flex items-center justify-center mb-3">
+          <i class="fas fa-brain text-xl"></i>
+        </div>
+        <h3 class="font-bold text-sm">Grammar</h3>
+        <p class="text-[10px] text-[var(--text-sub)]">25 Lessons</p>
+      </div>
+    </div>
+   
+    <div class="bento-item p-5 flex items-center justify-between overflow-hidden relative">
+      <div>
+        <h3 class="font-extrabold text-lg">Continue Learning</h3>
+        <p class="text-xs text-[var(--text-sub)]">Pick up where you left off</p>
+      </div>
+      <div class="w-16 h-16 opacity-20 absolute -right-2 top-0 text-6xl italic font-black">JP</div>
+    </div>
+    <div onclick="renderFlashcardMode()" class="bento-item p-5 border-l-4 border-orange-500 col-span-2">
+  <div class="flex items-center gap-4">
+    <div class="w-10 h-10 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center">
+      <i class="fas fa-clone text-xl"></i>
+    </div>
+    <div>
+      <h3 class="font-bold text-sm">Kanji Flashcards</h3>
+      <p class="text-[10px] text-[var(--text-sub)]">Master characters through active recall</p>
+    </div>
+  </div>
+</div>
+<!-- CARD 3: APP GUIDE -->
+      <div class="bg-indigo-600 rounded-3xl p-6 text-white shadow-lg">
+        <h2 class="text-xs font-bold opacity-70 uppercase tracking-widest">App User Guide</h2>
+        <h1 class="text-xl font-black mt-1">অ্যাপ ব্যবহার নির্দেশিকা</h1>
+       
+        <div class="mt-5 space-y-4 text-[11px]">
+          <div class="flex gap-3 items-center bg-white/10 p-3 rounded-2xl">
+            <div class="w-6 h-6 rounded-full bg-white text-indigo-600 flex items-center justify-center font-bold">1</div>
+            <p>লেসন শেষ করে <b>'Done'</b> বাটনে ক্লিক করে প্রগ্রেস সেভ করুন।</p>
+          </div>
+          <div class="flex gap-3 items-center bg-white/10 p-3 rounded-2xl">
+            <div class="w-6 h-6 rounded-full bg-white text-indigo-600 flex items-center justify-center font-bold">2</div>
+            <p>সঠিক উচ্চারণ শুনতে স্পিকার আইকন ব্যবহার করুন।</p>
+          </div>
+        </div>
+      </div>
+  `;
+}
+
+function renderCategoryMenu(type) {
+  showBack();
+  navLabel.innerText = type.toUpperCase();
+  updateBreadcrumb(['Home', type]);
+  let html = `<div class="space-y-3">`;
+ 
+  // Start loop at 0 to include Dates/Months
+  for(let i=0; i<=DB.meta.counts[type]; i++) {
+    // Only render if the lesson actually has data in the DB
+    if (DB[type][i]) {
+      const lessonTitle = (i === 0) ? "Lesson 0" : `Lesson ${i}`;
+     
+      html += `
+      <div onclick="renderLessonDetail('${type}', ${i})" class="lesson-chip">
+        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">
+          ${i}
+        </div>
+        <div class="flex-1">
+          <h4 class="font-bold text-sm">${lessonTitle}</h4>
+          <p class="text-[10px] text-[var(--text-sub)]">
+            ${i === 0 ? "introduction to Japanese Letters" : "Vocabulary & Phrases"}
+          </p>
+        </div>
+        <i class="fas fa-chevron-right text-[10px] opacity-30"></i>
+      </div>`;
+    }
+  }
+  html += `</div>`;
+  app.innerHTML = html;
+}
+
+function renderLessonDetail(type, id) {
+  updateBreadcrumb(['Home', type, `Lesson ${id}`]);
+  const data = DB[type][id] || [];
+  let html = `<div class="fade-in space-y-4">`;
+
+  if (type === 'kanji') {
+    html = `<div class="grid grid-cols-2 gap-4">` +
+           data.map(item => renderKanjiCard(item)).join('') +
+           `</div>`;
+  } else if (type === 'vocab') {
+    data.forEach(item => {
+      html += `
+        <div class="bento-item p-4 flex items-center justify-between shadow-sm">
+          <div>
+            <div class="text-xl font-bold font-japanese text-blue-600">${item.w}</div>
+            <div class="text-[10px] text-[var(--text-sub)] uppercase tracking-widest font-semibold">${item.r}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-bold text-[var(--text-main)]">${item.m}</div>
+          </div>
+        </div>`;
+    });
+  } else if (type === 'grammar') {
+    data.forEach(item => {
+      html += `
+        <div class="bento-item p-5 border-l-4 border-violet-500 shadow-sm">
+          <div class="text-[10px] font-black text-violet-500 uppercase mb-1">Grammar Point</div>
+          <div class="text-lg font-bold mb-2">${item.p}</div>
+          <div class="text-sm text-[var(--text-sub)] mb-3 leading-relaxed">${item.e}</div>
+          <div class="bg-[var(--bg)] p-3 rounded-lg text-xs border border-[var(--border)]">
+            <span class="font-bold text-violet-600">উদাহরণ:</span> ${item.ex}
+          </div>
+        </div>`;
+    });
+  }
+
+  app.innerHTML = data.length > 0 ? html : `
+    <div class="text-center py-20">
+      <i class="fas fa-box-open text-4xl opacity-20 mb-4"></i>
+      <p class="opacity-50 font-medium">Data for Lesson ${id} is coming in the next update!</p>
+    </div>`;
+}
+// --- KANJI MODULE ---
+DB.kanji[1] = [
+  { k: "一", r: "Ichi", m: "এক", s: "1 Stroke" },
+  { k: "二", r: "Ni", m: "দুই", s: "2 Strokes" },
+  { k: "三", r: "San", m: "তিন", s: "3 Strokes" },
+  { k: "人", r: "Hito", m: "মানুষ", s: "2 Strokes" },
+  { k: "日", r: "Hi/Nichi", m: "দিন / সূর্য", s: "4 Strokes" }
+];
+
+DB.kanji[2] = [
+  { k: "本", r: "Hon", m: "বই / মূল", s: "5 Strokes" },
+  { k: "学", r: "Gaku", m: "অধ্যয়ন", s: "8 Strokes" },
+  { k: "生", r: "Sei", m: "জীবন / জন্ম", s: "5 Strokes" },
+  { k: "名", r: "Na", m: "নাম", s: "6 Strokes" },
+  { k: "年", r: "Toshi/Nen", m: "বছর", s: "6 Strokes" }
+];
+
+// UI Update for Kanji Rendering (Replace/Add to renderLessonDetail)
+function renderKanjiCard(item) {
+  return `
+    <div class="bento-item p-4 flex flex-col items-center justify-center text-center">
+      <div class="text-4xl font-bold mb-1 text-orange-500">${item.k}</div>
+      <div class="text-[10px] font-black uppercase opacity-40">${item.r}</div>
+      <div class="text-sm font-bold mt-2 text-[var(--text-main)]">${item.m}</div>
+      <div class="mt-2 text-[9px] px-2 py-1 bg-orange-100 text-orange-700 rounded-full">${item.s}</div>
+    </div>`;
+}
+
+function updateBreadcrumb(paths) {
+  const bc = document.getElementById('breadcrumb');
+  bc.innerHTML = paths.map((p, i) => `
+    <span onclick="${i===0?'renderDashboard()':''}" class="${i===paths.length-1?'text-blue-500 font-bold':''}">${p}</span>
+    ${i < paths.length-1 ? '<i class="fas fa-chevron-right text-[8px] opacity-30"></i>' : ''}
+  `).join('');
+}
+
+// Initialize
+renderDashboard();
+
+// Theme Toggle
+document.getElementById('themeToggle').addEventListener('click', () => {
+  document.body.classList.toggle('dark-theme');
+  const icon = document.querySelector('#themeToggle i');
+  icon.classList.toggle('fa-moon');
+  icon.classList.toggle('fa-sun');
+});
+
+// --- EXAM MODE ENGINE ---
+let currentScore = 0;
+let totalQuestions = 5;
+
+function renderExamMode() {
+  navLabel.innerText = "EXAM MODE";
+  updateBreadcrumb(['Home', 'Exam']);
+  currentScore = 0;
+ 
+  app.innerHTML = `
+    <div class="space-y-6 fade-in text-center py-10">
+      <div class="w-20 h-20 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-fire text-3xl"></i>
+      </div>
+      <h2 class="text-2xl font-black">N5 Proficiency Test</h2>
+      <p class="text-sm text-[var(--text-sub)] px-10">Test your knowledge across all 25 lessons. 5 random questions per round.</p>
+      <button onclick="startNewQuiz()" class="bg-rose-500 text-white px-8 py-3 rounded-2xl font-bold shadow-lg shadow-rose-500/30 active:scale-95 transition-transform">
+        START QUIZ
+      </button>
+    </div>
+     <!-- CARD 2: EXAM TIPS -->
+      <div class="bg-rose-50 rounded-3xl p-6 border border-rose-100 shadow-sm">
+        <h2 class="text-xs font-black text-rose-500 tracking-widest">N5 Exam Tips</br>(Listening - ちょうかい)</h2>
+        <h1 class="text-xl font-black text-rose-900 mt-1">🎧লিসেনিং পরীক্ষার গুরুত্বপূর্ণ টিপস</h1>
+        <p class="text-xs font-black text-rose-400 uppercase tracking-widest">জাপানিজ লিসেনিং টেস্টে পাশ করা অনেকের জন্য কঠিন মনে হয়, কিন্তু কিছু টেকনিক অনুসরণ করলে এটি খুব সহজ:</p>
+        <div class="mt-4 space-y-3">
+          <div class="bg-white/60 p-4 rounded-2xl border border-rose-200">
+            <p class="text-[11px] font-bold text-rose-800 underline decoration-rose-200">ছবিগুলো আগে দেখুন (Look at Photos First):</p>
+            <p class="text-[10px] text-rose-700 mt-1 leading-relaxed">লিসেনিং শুরু হওয়ার আগে কয়েক সেকেন্ড সময় পাওয়া যায়। সেই সময়ে প্রশ্নপত্রের ছবিগুলো ভালো করে দেখে নিন। ছবিতে কী কী আছে (যেমন: ঘড়ি, ফল, স্থান) তার জাপানি শব্দগুলো মনে মনে আওড়ান।
+            </p></div>
+<div class="bg-white/60 p-4 rounded-2xl border border-rose-200">
+            <p class="text-[11px] font-bold text-rose-800 underline decoration-rose-200">মার্কার শব্দে লক্ষ্য রাখুন (Focus on Markers):</p>
+            <p class="text-[10px] text-rose-700 mt-1 leading-relaxed">কথা বলার মাঝে でも (Demo - কিন্তু), ですから (Desukara - তাই), অথবা それから (Sorekara - তারপর) শব্দগুলো শুনলে সতর্ক হোন। কারণ উত্তরের মোড় সাধারণত এসব শব্দের পরেই ঘুরে যায়।
+            </p></div>
+<div class="bg-white/60 p-4 rounded-2xl border border-rose-200">
+            <p class="text-[11px] font-bold text-rose-800 underline decoration-rose-200">নেতিবাচক শব্দ খেয়াল করুন:</p>
+            <p class="text-[10px] text-rose-700 mt-1 leading-relaxed">জাপানিরা বাক্যের একদম শেষে গিয়ে ません (Masen - না) বা ませんでした (Masendhita - ছিল না) বলে। পুরো বাক্য না শুনেই উত্তর দাগাবেন না, কারণ শেষ মুহূর্তে সিদ্ধান্ত বদলে যেতে পারে।
+            </p></div>
+<div class="bg-white/60 p-4 rounded-2xl border border-rose-200">
+            <p class="text-[11px] font-bold text-rose-800 underline decoration-rose-200">নেতিবাচক শব্দ খেয়াল করুন:</p>
+            <p class="text-[10px] text-rose-700 mt-1 leading-relaxed">জাপানিরা বাক্যের একদম শেষে গিয়ে ません (Masen - না) বা ませんでした (Masendhita - ছিল না) বলে। পুরো বাক্য না শুনেই উত্তর দাগাবেন না, কারণ শেষ মুহূর্তে সিদ্ধান্ত বদলে যেতে পারে।
+            </p></div>
+<div class="bg-white/60 p-4 rounded-2xl border border-rose-200">
+            <p class="text-[11px] font-bold text-rose-800 underline decoration-rose-200">নোট নিন (Take Notes):</p>
+            <p class="text-[10px] text-rose-700 mt-1 leading-relaxed">অডিও শোনার সময় ছোট ছোট কি-ওয়ার্ড (যেমন: সময়, বার, সংখ্যা) খাতার কোণায় লিখে রাখুন। স্মৃতিতে ভরসা না করে লিখে রাখা বুদ্ধিমানের কাজ।
+            </p></div>
+<div class="bg-white/60 p-4 rounded-2xl border border-rose-200">
+            <p class="text-[11px] font-bold text-rose-800 underline decoration-rose-200">নিয়মিত অভ্যাস:</p>
+            <p class="text-[10px] text-rose-700 mt-1 leading-relaxed">ইউটিউবে "JLPT N5 Listening Practice" লিখে সার্চ দিয়ে প্রতিদিন অন্তত ১৫-২০ মিনিট অডিও শুনুন। কানকে জাপানি শব্দের সাথে অভ্যস্ত করাটাই মূল চাবিকাঠি।
+            </p></div>
+<p class="text-[11px] font-bold text-rose-800 underline decoration-rose-200">এই  গুরুত্বপূর্ণ টিপস মনে রাখুন, N5 পরীক্ষা হবে সহজ!</br>がんばって ✨</p>
+  `;
+}
+
+function startNewQuiz() {
+  // Collect all vocab into one big array for shuffling
+  let allVocab = [];
+  Object.keys(DB.vocab).forEach(lesson => {
+    allVocab = allVocab.concat(DB.vocab[lesson]);
+  });
+
+  if(allVocab.length < 5) {
+      alert("Please add more vocabulary data first!");
+      return;
+  }
+
+  // Shuffle and pick 5
+  const quizSet = allVocab.sort(() => 0.5 - Math.random()).slice(0, 5);
+  renderQuestion(0, quizSet);
+}
+
+function renderQuestion(index, quizSet) {
+  if (index >= quizSet.length) {
+    renderResults();
+    return;
+  }
+
+  const question = quizSet[index];
+  // Generate 3 wrong options
+  let allWords = [];
+  Object.keys(DB.vocab).forEach(l => allWords = allWords.concat(DB.vocab[l]));
+  let distractors = allWords
+    .filter(w => w.m !== question.m)
+    .sort(() => 0.5 - Math.random())
+    .slice(0, 3);
+ 
+  let options = [...distractors, question].sort(() => 0.5 - Math.random());
+
+  app.innerHTML = `
+    <div class="fade-in space-y-6">
+      <div class="flex justify-between items-center text-[10px] font-black opacity-50">
+        <span>QUESTION ${index + 1} / 5</span>
+        <span>SCORE: ${currentScore}</span>
+      </div>
+     
+      <div class="bento-item p-10 text-center">
+        <div class="text-[10px] text-rose-500 font-black mb-2 uppercase">What is the meaning of:</div>
+        <div class="text-4xl font-bold font-japanese">${question.w}</div>
+        <div class="text-xs text-[var(--text-sub)] mt-2 italic">${question.r}</div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3">
+        ${options.map(opt => `
+          <button onclick="checkAnswer('${opt.m}', '${question.m}', ${index}, ${JSON.stringify(quizSet).replace(/"/g, '&quot;')})"
+            class="p-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl font-bold text-sm text-left hover:border-blue-500 active:bg-blue-50 transition-all">
+            ${opt.m}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function checkAnswer(selected, correct, index, quizSet) {
+  if (selected === correct) {
+    currentScore++;
+    // Add success feedback
+  }
+  renderQuestion(index + 1, quizSet);
+}
+
+function renderResults() {
+  const percentage = (currentScore / 5) * 100;
+  app.innerHTML = `
+    <div class="fade-in text-center py-10 space-y-6">
+      <div class="text-6xl mb-4">${percentage >= 80 ? '🎉' : '📚'}</div>
+      <h2 class="text-3xl font-black">Test Complete!</h2>
+      <div class="text-5xl font-black text-blue-600">${currentScore} / 5</div>
+      <p class="text-[var(--text-sub)]">${percentage >= 80 ? 'Excellent! You are ready for N5!' : 'Keep practicing, Sensei!'}</p>
+     
+      <div class="flex flex-col gap-3 px-10">
+        <button onclick="startNewQuiz()" class="bg-blue-600 text-white py-4 rounded-2xl font-bold">RETRY EXAM</button>
+        <button onclick="renderDashboard()" class="text-[var(--text-sub)] font-bold text-sm">BACK TO HOME</button>
+      </div>
+    </div>
+  `;
+}
+// --- KANJI FLASHCARD ENGINE ---
+let flashcardIndex = 0;
+let currentKanjiList = [];
+
+function renderFlashcardMode() {
+  navLabel.innerText = "FLASHCARDS";
+  updateBreadcrumb(['Home', 'Flashcards']);
+ 
+  // Collect all Kanji from all lessons
+  currentKanjiList = [];
+  Object.keys(DB.kanji).forEach(lesson => {
+    currentKanjiList = currentKanjiList.concat(DB.kanji[lesson]);
+  });
+
+  if(currentKanjiList.length === 0) {
+    app.innerHTML = `<div class="text-center py-20 opacity-50">No Kanji data found. Add some to DB.kanji first!</div>`;
+    return;
+  }
+
+  flashcardIndex = 0;
+  showFlashcard();
+}
+
+function showFlashcard() {
+  const item = currentKanjiList[flashcardIndex];
+  const progress = ((flashcardIndex + 1) / currentKanjiList.length) * 100;
+
+  app.innerHTML = `
+    <div class="fade-in space-y-8">
+      <!-- Progress Bar -->
+      <div class="w-full bg-[var(--border)] h-1.5 rounded-full overflow-hidden">
+        <div class="bg-orange-500 h-full transition-all duration-500" style="width: ${progress}%"></div>
+      </div>
+
+      <!-- Card Container -->
+      <div id="flashcard" onclick="this.classList.toggle('flipped')" class="relative w-full h-80 perspective-1000 cursor-pointer">
+        <div class="flashcard-inner relative w-full h-full transition-transform duration-500 preserve-3d">
+         
+          <!-- Front (Kanji) -->
+          <div class="absolute w-full h-full backface-hidden bento-item flex flex-col items-center justify-center shadow-xl border-2 border-orange-100">
+            <span class="text-[10px] font-black opacity-30 absolute top-6 uppercase tracking-widest">Kanji</span>
+            <div class="text-8xl font-bold text-orange-600 font-japanese">${item.k}</div>
+            <div class="mt-8 text-[10px] text-blue-500 font-bold bg-blue-50 px-3 py-1 rounded-full italic">Tap to Flip</div>
+          </div>
+
+          <!-- Back (Meaning) -->
+          <div class="absolute w-full h-full backface-hidden bento-item flex flex-col items-center justify-center shadow-xl border-2 border-emerald-100 rotate-y-180 bg-emerald-50/10">
+            <div class="text-xs font-black text-emerald-600 uppercase mb-2">Meaning & Reading</div>
+            <div class="text-3xl font-bold mb-1">${item.m}</div>
+            <div class="text-xl text-[var(--text-sub)] font-japanese mb-4">${item.r}</div>
+            <div class="text-[10px] bg-white px-4 py-2 rounded-lg border border-emerald-100 shadow-sm">${item.s}</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex justify-between items-center gap-4 px-2">
+        <button onclick="changeFlashcard(-1)" class="flex-1 p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] font-bold text-sm active:scale-95 transition-transform">
+          <i class="fas fa-arrow-left mr-2"></i> PREV
+        </button>
+        <button onclick="changeFlashcard(1)" class="flex-1 p-4 rounded-2xl bg-orange-500 text-white font-bold text-sm shadow-lg shadow-orange-500/30 active:scale-95 transition-transform">
+          NEXT <i class="fas fa-arrow-right ml-2"></i>
+        </button>
+      </div>
+     
+      <p class="text-center text-[10px] font-black opacity-30 uppercase tracking-tighter">
+        Card ${flashcardIndex + 1} of ${currentKanjiList.length}
+      </p>
+    </div>
+  `;
+}
+
+function changeFlashcard(step) {
+  flashcardIndex += step;
+  if (flashcardIndex < 0) flashcardIndex = currentKanjiList.length - 1;
+  if (flashcardIndex >= currentKanjiList.length) flashcardIndex = 0;
+  showFlashcard();
+}
+// --- BULK DATA LOADER ---
+function addData(type, lesson, items) {
+  if (!DB[type][lesson]) DB[type][lesson] = [];
+  DB[type][lesson] = DB[type][lesson].concat(items);
+}
+// --- VOCABULARY PLUGIN: PART A ---
+// --- LESSON 0 (DATES & MONTHS) ---
+addData('vocab', 0, [
+  {
+    w: "", // Leave empty to avoid the "Left Column" split
+    r: "", // Leave empty to avoid the "Middle Column" split
+    m: `
+    <div class="w-full fade-in space-y-6" items-center>
+     
+      <!-- CARD 1: ALPHABET INTRO -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+        <!-- English Header -->
+        <h2 class="text-xs font-black text-blue-500 uppercase tracking-widest">Japanese Letters Introduction</h2>
+        <!-- Bangla Header (Directly Beneath) -->
+        <h1 class="text-xl font-black text-slate-800 mt-1">জাপানি বর্ণমালা পরিচয়</h1>
+       
+        <p class="text-sm font-bold text-slate-650 mt-3">জাপানিজ ভাষায় ৩ ধরনের বর্ণ আছে:</p>
+       
+        <div class="mt-4 grid grid-cols-1 gap-3 text-[11px] text-slate-500">
+          <div class="bg-slate-50 p-3 rounded-2xl">
+            <b class="text-slate-800">১. হিরাগানা:</b>জাপানিজরা তাদের যাবতীয় লেখার ক্ষেত্রে হিরাগানা ব্যবহার করে থাকে। বিদেশী শব্দ ব্যতীত হিরাগানা ৪৬টি। মৌলিক বর্ণ এবং এদের অনেক যুক্তবর্ণ আছে।
+          </div>
+          <div class="bg-slate-50 p-3 rounded-2xl">
+            <b class="text-slate-800">২. কাতাকানা:</b> কাতাকানা বেশিরভাগ বিদেশী শব্দের ক্ষেত্রে ব্যবহৃত হয়। হিরাগানা ও কাতাকানাতে ৪৬টি বর্ণ এবং এদের অনেক যুক্তবর্ণ আছে।
+          </div>
+          <div class="bg-slate-50 p-3 rounded-2xl">
+            <b class="text-slate-800"># 🎌 মজার বিষয় </b>জাপানিজ বর্ণমালায় "ল" নেই। যেমন: (বাংলাদেশ → বাংগুরাদেসু) যেহেতে "ল" বর্ণটি নেই সেহেতু "র" ব্যবহার করতে হবে।
+          <div class="bg-slate-50 p-3 rounded-2xl">
+          </div>
+            <b class="text-slate-800">৩. কানজি:</b> বড় শব্দকে ছোট করার জন্য ব্যবহৃত চিহ্ন।
+          </div>
+        </div>
+      </div>
+    </div>`
+  }
+]);
+addData('vocab', 0, [
+  {w: "1日", r: "tsuitachi", m: "১ তারিখ"},
+  {w: "2日", r: "futsuka", m: "২ তারিখ"},
+  {w: "3日", r: "mikka", m: "৩ তারিখ"},
+  {w: "4日", r: "yokka", m: "৪ তারিখ"},
+  {w: "5日", r: "itsuka", m: "৫ তারিখ"},
+  {w: "6日", r: "muika", m: "৬ তারিখ"},
+  {w: "7日", r: "nanoka", m: "৭ তারিখ"},
+  {w: "8日", r: "yooka", m: "৮ তারিখ"},
+  {w: "9日", r: "kokonoka", m: "৯ তারিখ"},
+  {w: "10日", r: "tooka", m: "১০ তারিখ"},
+  {w: "14日", r: "juuyokka", m: "১৪ তারিখ"},
+  {w: "20日", r: "hatsuika", m: "২০ তারিখ"},
+  {w: "24日", r: "nijuuyokka", m: "২৪ তারিখ"},
+  {w: "1月", r: "ichigatsu", m: "জানুয়ারি"},
+  {w: "2月", r: "nigatsu", m: "ফেব্রুয়ারি"},
+  {w: "3月", r: "sangatsu", m: "মার্চ"},
+  {w: "4月", r: "shigatsu", m: "এপ্রিল"},
+  {w: "5月", r: "gogatsu", m: "মে"},
+  {w: "6月", r: "rokugatsu", m: "জুন"},
+  {w: "7月", r: "shichigatsu", m: "জুলাই"},
+  {w: "8月", r: "hachigatsu", m: "আগস্ট"},
+  {w: "9月", r: "kugatsu", m: "সেপ্টেম্বর"},
+  {w: "10月", r: "juugatsu", m: "অক্টোবর"},
+  {w: "11月", r: "juuichigatsu", m: "নভেম্বর"},
+  {w: "12月", r: "juunigatsu", m: "ডিসেম্বর"},
+  {w: "何月", r: "nan-gatsu", m: "কোন মাস?"}
+]);
+// --- LESSON 1 ---
+addData('vocab', 1, [
+  {w: "わたし", r: "watashi", m: "আমি"},
+  {w: "私", r: "watashi", m: "আমি"},
+  {w: "わたしたち", r: "watashitachi", m: "আমরা"},
+  {w: "私たち", r: "watashitachi", m: "আমরা"},
+  {w: "わたしの", r: "watashi no", m: "আমার"},
+  {w: "私の", r: "watashi no", m: "আমার"},
+  {w: "あなた", r: "anata", m: "তুমি/আপনি"},
+  {w: "あなたの", r: "anata no", m: "তোমার/আপনার"},
+  {w: "あのひと", r: "ano hito", m: "ঐ ব্যক্তি, সে, তিনি"},
+  {w: "あの方", r: "ano kata", m: "ঐ ব্যক্তি, সে, তিনি (সম্মানসূচক)"},
+  {w: "~さん", r: "~san", m: "জনাব/জনাবা"},
+  {w: "~ちゃん", r: "~chan", m: "সুনির্দিষ্ট শিশুর নামের পরে"},
+  {w: "~くん", r: "~kun", m: "ছেলে বাচ্চার নামের পরে"},
+  {w: "~君", r: "~kun", m: "ছেলে বাচ্চার নামের পরে"},
+  {w: "~じん", r: "~jin", m: "নাগরিক"},
+  {w: "せんせい", r: "sensei", m: "শিক্ষক"},
+  {w: "教師", r: "kyooshi", m: "শিক্ষক"},
+  {w: "がくせい", r: "gakusei", m: "ছাত্র/ছাত্রী"},
+  {w: "学生", r: "gakusei", m: "ছাত্র/ছাত্রী"},
+  {w: "かいしゃいん", r: "kaisha-in", m: "কোম্পানি কর্মচারী"},
+  {w: "会社員", r: "kaisha-in", m: "কোম্পানি কর্মচারী"},
+  {w: "しゃいん", r: "shain", m: "কর্মচারী"},
+  {w: "社員", r: "shain", m: "কর্মচারী"},
+  {w: "ぎんこういん", r: "ginkooin", m: "ব্যাংক কর্মচারী"},
+  {w: "銀行員", r: "ginkooin", m: "ব্যাংক কর্মচারী"},
+  {w: "いしゃ", r: "isha", m: "ডাক্তার"},
+  {w: "医者", r: "isha", m: "ডাক্তার"},
+  {w: "けんきゅうしゃ", r: "kenkyuusha", m: "গবেষক"},
+  {w: "研究者", r: "kenkyuusha", m: "গবেষক"},
+  {w: "だいがく", r: "daigaku", m: "বিশ্ববিদ্যালয়"},
+  {w: "大学", r: "daigaku", m: "বিশ্ববিদ্যালয়"},
+  {w: "びょういん", r: "byooin", m: "হাসপাতাল"},
+  {w: "病院", r: "byooin", m: "হাসপাতাল"},
+  {w: "だれ", r: "dare", m: "কে"},
+  {w: "どなた", r: "donata", m: "কে (সম্মানসূচক)"},
+  {w: "~さい", r: "~sai", m: "বয়স"},
+  {w: "なんさい", r: "nansai", m: "কত বছর বয়স?"},
+  {w: "はい", r: "hai", m: "হ্যাঁ"},
+  {w: "いいえ", r: "iie", m: "না"},
+  {w: "れんしゅう", r: "renshuu", m: "অনুশীলনী"},
+  {w: "しつれいですが", r: "shitsurei desu ga", m: "দুঃখিত/মাফ করবেন, কিন্তু"},
+  {w: "おなまえは?", r: "onamae wa?", m: "আপনার নাম জানতে পারি কি?"}
+]);
+
+// --- LESSON 2 ---
+addData('vocab', 2, [
+  {w: "これ", r: "kore", m: "এটা"},
+  {w: "それ", r: "sore", m: "ওটা"},
+  {w: "あれ", r: "are", m: "ঐটা"},
+  {w: "この~", r: "kono~", m: "এই"},
+  {w: "その~", r: "sono~", m: "ওই"},
+  {w: "あの~", r: "ano~", m: "ঐ"},
+  {w: "ほん", r: "hon", m: "বই"},
+  {w: "本", r: "hon", m: "বই"},
+  {w: "じしょ", r: "jisho", m: "অভিধান"},
+  {w: "辞書", r: "jisho", m: "অভিধান"},
+  {w: "ざっし", r: "zasshi", m: "ম্যাগাজিন"},
+  {w: "雑誌", r: "zasshi", m: "ম্যাগাজিন"},
+  {w: "しんぶん", r: "shinbun", m: "পত্রিকা"},
+  {w: "新聞", r: "shinbun", m: "পত্রিকা"},
+  {w: "ノート", r: "nooto", m: "নোটবুক"},
+  {w: "てちょう", r: "techou", m: "পকেট নোটবুক"},
+  {w: "手帳", r: "techou", m: "পকেট নোটবুক"},
+  {w: "めいし", r: "meishi", m: "বিজনেস কার্ড"},
+  {w: "名詞", r: "meishi", m: "বিজনেস কার্ড"},
+  {w: "カード", r: "kaado", m: "কার্ড"},
+  {w: "えんぴつ", r: "enpitsu", m: "পেন্সিল"},
+  {w: "鉛筆", r: "enpitsu", m: "পেন্সিল"},
+  {w: "ボールペン", r: "booru-pen", m: "বল পয়েন্ট কলম"},
+  {w: "シャープペンシル", r: "shaapu-penshiru", m: "যান্ত্রিক পেন্সিল"},
+  {w: "かぎ", r: "kagi", m: "চাবি"},
+  {w: "とけい", r: "tokei", m: "ঘড়ি"},
+  {w: "時計", r: "tokei", m: "ঘড়ি"},
+  {w: "かさ", r: "kasa", m: "ছাতা"},
+  {w: "傘", r: "kasa", m: "ছাতা"},
+  {w: "かばん", r: "kaban", m: "ব্যাগ"},
+  {w: "CD", r: "CD", m: "CD"},
+  {w: "テレビ", r: "terebi", m: "টেলিভিশন"},
+  {w: "ラジオ", r: "rajio", m: "রেডিও"},
+  {w: "カメラ", r: "kamera", m: "ক্যামেরা"},
+  {w: "コンピューター", r: "konpyuuta", m: "কম্পিউটার"},
+  {w: "くるま", r: "kuruma", m: "গাড়ি"},
+  {w: "つくえ", r: "tsukue", m: "টেবিল"},
+  {w: "いす", r: "isu", m: "চেয়ার"},
+  {w: "チョコレート", r: "chokoreeto", m: "চকোলেট"},
+  {w: "コーヒー", r: "koohii", m: "কফি"},
+  {w: "おみやげ", r: "omiyage", m: "সামান্য উপহার"},
+  {w: "えいご", r: "eigo", m: "ইংরেজি ভাষা"},
+  {w: "英語", r: "eigo", m: "ইংরেজি ভাষা"},
+  {w: "にほんご", r: "nihongo", m: "জাপানি ভাষা"},
+  {w: "日本語", r: "nihongo", m: "জাপানি ভাষা"},
+  {w: "~ご", r: "~go", m: "~ ভাষা"},
+  {w: "なん", r: "nan", m: "কি"},
+  {w: "何", r: "nan", m: "কি"},
+  {w: "そう", r: "soo", m: "তাই"},
+  {w: "れんしゅう", r: "renshuu", m: "অনুশীলনী"},
+  {w: "練習", r: "renshuu", m: "অনুশীলনী"},
+  {w: "あのう", r: "anou", m: "ভালো (দ্বিধা প্রকাশে)"}
+]);
+
+// --- LESSON 3 ---
+addData('vocab', 3, [
+  {w: "ここ", r: "koko", m: "এখানে"},
+  {w: "そこ", r: "soko", m: "ওখানে"},
+  {w: "あそこ", r: "asoko", m: "ঐখানে"},
+  {w: "どこ", r: "doko", m: "কোথায়"},
+  {w: "こちら", r: "kochira", m: "এই দিকে"},
+  {w: "そちら", r: "sochira", m: "ওই দিকে"},
+  {w: "あちら", r: "achira", m: "ঐ দিকে"},
+  {w: "どちら", r: "dochira", m: "কোন দিকে"},
+  {w: "教室", r: "kyooshitsu", m: "শ্রেণীকক্ষ"},
+  {w: "食堂", r: "shokudou", m: "খাবার জায়গা"},
+  {w: "事務所", r: "jimusho", m: "অফিস"},
+  {w: "会議室", r: "kaigishitsu", m: "মিটিং রুম"},
+  {w: "受付", r: "uketsuke", m: "অভ্যর্থনা"},
+  {w: "ロビー", r: "robii", m: "লবি"},
+  {w: "部屋", r: "heya", m: "কক্ষ"},
+  {w: "トイレ", r: "toire", m: "টয়লেট"},
+  {w: "階段", r: "kaidan", m: "সিঁড়ি"},
+  {w: "エレベーター", r: "erebeetaa", m: "এলেভেটর"},
+  {w: "エスカレーター", r: "esukareetaa", m: "চলন্ত সিঁড়ি"},
+  {w: "自動販売機", r: "jidou hanbaiki", m: "অটো বিক্রয় মেশিন"},
+  {w: "電話", r: "denwa", m: "টেলিফোন"},
+  {w: "お国", r: "okuni", m: "দেশ"},
+  {w: "会社", r: "kaisha", m: "কোম্পানি"},
+  {w: "家", r: "uchi", m: "বাড়ি"},
+  {w: "靴", r: "kutsu", m: "জুতা"},
+  {w: "ネクタイ", r: "nekutai", m: "টাই"},
+  {w: "売り場", r: "uriba", m: "কাউন্টার"},
+  {w: "地下", r: "chika", m: "নিচতলা"},
+  {w: "~階", r: "~kai", m: "~ তলা"},
+  {w: "何階", r: "nangai", m: "কোন তলা"},
+  {w: "~円", r: "~en", m: "ইয়েন"},
+  {w: "いくら", r: "ikura", m: "দাম কত"},
+  {w: "百", r: "hyaku", m: "একশত"},
+  {w: "千", r: "sen", m: "হাজার"},
+  {w: "万", r: "man", m: "দশ হাজার"},
+  {w: "練習", r: "renshuu", m: "অনুশীলনী"},
+  {w: "すみません", r: "sumimasen", m: "দুঃখিত"},
+  {w: "どうも", r: "doumo", m: "ধন্যবাদ"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "いらっしゃいませ", r: "irasshaimase", m: "স্বাগতম"},
+  {w: "みせてください", r: "misete kudasai", m: "দেখান"},
+  {w: "じゃ", r: "ja", m: "তাহলে"},
+  {w: "ください", r: "kudasai", m: "দেন"}
+]);
+
+// --- LESSON 4 ---
+addData('vocab', 4, [
+  {w: "おきます", r: "okimasu", m: "ঘুম থেকে উঠা"},
+  {w: "ねます", r: "nemasu", m: "ঘুমানো"},
+  {w: "はたらきます", r: "hatarakimasu", m: "কাজ করা"},
+  {w: "やすみます", r: "yasumimasu", m: "বিশ্রাম নেওয়া"},
+  {w: "べんきょうします", r: "benkyou shimasu", m: "পড়াশোনা করা"},
+  {w: "おわります", r: "owarimasu", m: "শেষ করা"},
+  {w: "デパート", r: "depaato", m: "ডিপার্টমেন্ট স্টোর"},
+  {w: "銀行", r: "ginkou", m: "ব্যাংক"},
+  {w: "郵便局", r: "yuubinkyoku", m: "ডাকঘর"},
+  {w: "図書館", r: "toshokan", m: "গ্রন্থাগার"},
+  {w: "美術館", r: "bijutsukan", m: "শিল্প জাদুঘর"},
+  {w: "いま", r: "ima", m: "এখন"},
+  {w: "~時", r: "~ji", m: "~টা"},
+  {w: "~分", r: "~fun", m: "~মিনিট"},
+  {w: "半", r: "han", m: "অর্ধেক"},
+  {w: "何時", r: "nanji", m: "কটা বাজে"},
+  {w: "何分", r: "nanbun", m: "কত মিনিট"},
+  {w: "午前", r: "gozen", m: "সকাল"},
+  {w: "午後", r: "gogo", m: "বিকেল"},
+  {w: "朝", r: "asa", m: "সকাল"},
+  {w: "昼", r: "hiru", m: "দুপুর"},
+  {w: "晩", r: "ban", m: "রাত"},
+  {w: "おととい", r: "ototoi", m: "গত পরশু"},
+  {w: "きのう", r: "kinou", m: "গতকাল"},
+  {w: "きょう", r: "kyou", m: "আজ"},
+  {w: "あした", r: "ashita", m: "আগামীকাল"},
+  {w: "あさって", r: "asatte", m: "আগামী পরশু"},
+  {w: "今朝", r: "kesa", m: "আজ সকাল"},
+  {w: "今晩", r: "konban", m: "আজ রাত"},
+  {w: "休み", r: "yasumi", m: "ছুটি"},
+  {w: "昼休み", r: "hiruyasumi", m: "দুপুরের বিরতি"},
+  {w: "試験", r: "shiken", m: "পরীক্ষা"},
+  {w: "会議", r: "kaigi", m: "মিটিং"},
+  {w: "映画", r: "eiga", m: "সিনেমা"},
+  {w: "毎朝", r: "maiasa", m: "প্রতি সকাল"},
+  {w: "毎晩", r: "maiban", m: "প্রতি রাত"},
+  {w: "毎日", r: "mainichi", m: "প্রতিদিন"},
+  {w: "月曜日", r: "getsuyoubi", m: "সোমবার"},
+  {w: "火曜日", r: "kayoubi", m: "মঙ্গলবার"},
+  {w: "水曜日", r: "suiyoubi", m: "বুধবার"},
+  {w: "木曜日", r: "mokuyoubi", m: "বৃহস্পতিবার"},
+  {w: "金曜日", r: "kinyoubi", m: "শুক্রবার"},
+  {w: "土曜日", r: "doyoubi", m: "শনিবার"},
+  {w: "日曜日", r: "nichiyoubi", m: "রবিবার"},
+  {w: "何曜日", r: "nanyoubi", m: "কোন বার"},
+  {w: "~から", r: "~kara", m: "থেকে"},
+  {w: "~まで", r: "~made", m: "পর্যন্ত"},
+  {w: "~と~", r: "~to~", m: "এবং"}
+]);
+
+// --- LESSON 5 ---
+addData('vocab', 5, [
+  {w: "いきます", r: "ikimasu", m: "যাওয়া"},
+  {w: "きます", r: "kimasu", m: "আসা"},
+  {w: "かえります", r: "kaerimasu", m: "ফিরে আসা"},
+  {w: "学校", r: "gakkou", m: "বিদ্যালয়"},
+  {w: "スーパー", r: "suupaa", m: "সুপার মার্কেট"},
+  {w: "駅", r: "eki", m: "স্টেশন"},
+  {w: "船", r: "fune", m: "জাহাজ"},
+  {w: "飛行機", r: "hikouki", m: "বিমান"},
+  {w: "電車", r: "densha", m: "ট্রেন"},
+  {w: "地下鉄", r: "chikatetsu", m: "সাবওয়ে"},
+  {w: "新幹線", r: "shinkansen", m: "বুলেট ট্রেন"},
+  {w: "バス", r: "basu", m: "বাস"},
+  {w: "タクシー", r: "takushii", m: "ট্যাক্সি"},
+  {w: "自転車", r: "jitensha", m: "বাইসাইকেল"},
+  {w: "歩いて", r: "aruite", m: "পায়ে হেঁটে"},
+  {w: "人", r: "hito", m: "ব্যক্তি"},
+  {w: "友達", r: "tomodachi", m: "বন্ধু"},
+  {w: "彼", r: "kare", m: "সে"},
+  {w: "彼女", r: "kanojo", m: "সে"},
+  {w: "家族", r: "kazoku", m: "পরিবার"},
+  {w: "一人で", r: "hitoride", m: "একাকী"},
+  {w: "先週", r: "senshuu", m: "গত সপ্তাহ"},
+  {w: "今週", r: "konshuu", m: "এই সপ্তাহ"},
+  {w: "来週", r: "raishuu", m: "আগামী সপ্তাহ"},
+  {w: "先月", r: "sengetsu", m: "গত মাস"},
+  {w: "今月", r: "kongetsu", m: "এই মাস"},
+  {w: "来月", r: "raigetsu", m: "আগামী মাস"},
+  {w: "去年", r: "kyonen", m: "গত বছর"},
+  {w: "今年", r: "kotoshi", m: "এই বছর"},
+  {w: "来年", r: "rainen", m: "আগামী বছর"},
+  {w: "年", r: "-nen", m: "বছর"},
+  {w: "何年", r: "nannen", m: "কোন বছর"},
+  {w: "―月", r: "-gatsu", m: "মাস"},
+  {w: "何月", r: "nangatsu", m: "কোন মাস"},
+  {w: "１日", r: "tsuitachi", m: "১ তারিখ"},
+  {w: "２日", r: "futsuka", m: "২ তারিখ"},
+  {w: "３日", r: "mikka", m: "৩ তারিখ"},
+  {w: "４日", r: "yokka", m: "৪ তারিখ"},
+  {w: "５日", r: "itsuka", m: "৫ তারিখ"},
+  {w: "６日", r: "muika", m: "৬ তারিখ"},
+  {w: "７日", r: "nanoka", m: "৭ তারিখ"},
+  {w: "８日", r: "youka", m: "৮ তারিখ"},
+  {w: "９日", r: "kokonoka", m: "৯ তারিখ"},
+  {w: "１０日", r: "tooka", m: "১০ তারিখ"},
+  {w: "１４日", r: "juuyokka", m: "১৪ তারিখ"},
+  {w: "２０日", r: "hatsuka", m: "২০ তারিখ"},
+  {w: "２４日", r: "nijuuyokka", m: "২৪ তারিখ"},
+  {w: "～日", r: "~nichi", m: "~ তারিখ"},
+  {w: "何日", r: "nannichi", m: "কোন তারিখ"},
+  {w: "いつ", r: "itsu", m: "কখন"},
+  {w: "誕生日", r: "tanjoubi", m: "জন্মদিন"}
+]);
+// --- LESSON 6 ---
+addData('vocab', 6, [
+  {w: "食べます", r: "tabemasu", m: "খাওয়া"},
+  {w: "飲みます", r: "nomimasu", m: "পান করা"},
+  {w: "吸います", r: "suimasu", m: "ধূমপান করা"},
+  {w: "見ます", r: "mimasu", m: "দেখা"},
+  {w: "聞きます", r: "kikimasu", m: "শোনা"},
+  {w: "読みます", r: "yomimasu", m: "পড়া"},
+  {w: "書きます", r: "kakimasu", m: "লেখা"},
+  {w: "買います", r: "kaimasu", m: "ক্রয় করা"},
+  {w: "取ります", r: "torimasu", m: "তোলা"},
+  {w: "します", r: "shimasu", m: "করা"},
+  {w: "会います", r: "aimasu", m: "সাক্ষাৎ করা"},
+  {w: "ご飯", r: "gohan", m: "খাবার"},
+  {w: "朝ごはん", r: "asagohan", m: "সকালের খাবার"},
+  {w: "昼ごはん", r: "hirugohan", m: "দুপুরের খাবার"},
+  {w: "晩ごはん", r: "bangohan", m: "রাতের খাবার"},
+  {w: "パン", r: "pan", m: "রুটি"},
+  {w: "卵", r: "tamago", m: "ডিম"},
+  {w: "肉", r: "niku", m: "মাংস"},
+  {w: "魚", r: "sakana", m: "মাছ"},
+  {w: "野菜", r: "yasai", m: "শাকসবজি"},
+  {w: "果物", r: "kudamono", m: "ফল"},
+  {w: "水", r: "mizu", m: "পানি"},
+  {w: "お茶", r: "ocha", m: "চা"},
+  {w: "紅茶", r: "koucha", m: "কালো চা"},
+  {w: "牛乳", r: "gyuunyuu", m: "দুধ"},
+  {w: "ジュース", r: "juusu", m: "জুস"},
+  {w: "ビール", r: "biiru", m: "বিয়ার"},
+  {w: "お酒", r: "osake", m: "সাকে"},
+  {w: "煙草", r: "tabako", m: "সিগারেট"},
+  {w: "手紙", r: "tegami", m: "চিঠি"},
+  {w: "レポート", r: "repooto", m: "রিপোর্ট"},
+  {w: "写真", r: "shashin", m: "ছবি"},
+  {w: "ビデオ", r: "bideo", m: "ভিডিও"},
+  {w: "店", r: "mise", m: "দোকান"},
+  {w: "庭", r: "niwa", m: "বাগান"},
+  {w: "宿題", r: "shukudai", m: "বাড়ির কাজ"},
+  {w: "テニス", r: "tenisu", m: "টেনিস"},
+  {w: "サッカー", r: "sakkaa", m: "ফুটবল"},
+  {w: "お花見", r: "ohanami", m: "চেরি ফুলের উৎসব"},
+  {w: "何", r: "nani", m: "কি"},
+  {w: "一緒に", r: "isshoni", m: "একসাথে"},
+  {w: "ちょっと", r: "chotto", m: "অল্প"},
+  {w: "いつも", r: "itsumo", m: "সবসময়"},
+  {w: "時々", r: "tokidoki", m: "মাঝেমাঝে"},
+  {w: "それから", r: "sorekara", m: "এরপরে"},
+  {w: "ええ", r: "ee", m: "হ্যাঁ"},
+  {w: "いいですね", r: "iidesune", m: "ভালো"},
+  {w: "分かりました", r: "wakari mashita", m: "বুঝেছি"}
+]);
+
+// --- LESSON 7 ---
+addData('vocab', 7, [
+  {w: "切ります", r: "kirimasu", m: "কাটা"},
+  {w: "送ります", r: "okurimasu", m: "পাঠানো"},
+  {w: "上げます", r: "agemasu", m: "দেওয়া"},
+  {w: "貰います", r: "moraimasu", m: "গ্রহণ করা"},
+  {w: "貸します", r: "kashimasu", m: "ধার দেওয়া"},
+  {w: "借ります", r: "karimasu", m: "ধার করা"},
+  {w: "教えます", r: "oshiemasu", m: "শিখানো"},
+  {w: "習います", r: "naraimasu", m: "শেখা"},
+  {w: "かけます", r: "kakemasu", m: "কল করা"},
+  {w: "手", r: "te", m: "হাত"},
+  {w: "はし", r: "hashi", m: "কাঠি"},
+  {w: "スプーン", r: "supuun", m: "চামচ"},
+  {w: "ナイフ", r: "naifu", m: "ছুরি"},
+  {w: "フォーク", r: "fooku", m: "কাঁটা চামচ"},
+  {w: "はさみ", r: "hasami", m: "কাঁচি"},
+  {w: "パソコン", r: "pasokon", m: "কম্পিউটার"},
+  {w: "ケータイ", r: "keetai", m: "মোবাইল"},
+  {w: "メール", r: "meeru", m: "মেইল"},
+  {w: "年賀状", r: "nengajou", m: "নববর্ষের কার্ড"},
+  {w: "パンチ", r: "panchi", m: "পাঞ্চ"},
+  {w: "ホッチキス", r: "hotchikisu", m: "স্টেপলার"},
+  {w: "セロテープ", r: "seroteepu", m: "স্কচটেপ"},
+  {w: "消しゴム", r: "keshigomu", m: "ইরেজার"},
+  {w: "紙", r: "kami", m: "কাগজ"},
+  {w: "花", r: "hana", m: "ফুল"},
+  {w: "シャツ", r: "shatsu", m: "শার্ট"},
+  {w: "プレゼント", r: "purezento", m: "উপহার"},
+  {w: "荷物", r: "nimotsu", m: "মালপত্র"},
+  {w: "お金", r: "okane", m: "টাকা"},
+  {w: "切符", r: "kippu", m: "টিকেট"},
+  {w: "クリスマス", r: "kurisumasu", m: "ক্রিসমাস"},
+  {w: "父", r: "chichi", m: "বাবা"},
+  {w: "母", r: "haha", m: "মা"},
+  {w: "お父さん", r: "otousan", m: "অন্যের বাবা"},
+  {w: "お母さん", r: "okaasan", m: "অন্যের মা"},
+  {w: "もう", r: "mou", m: "ইতিমধ্যে"},
+  {w: "まだ", r: "mada", m: "এখনো না"},
+  {w: "これから", r: "korekara", m: "এখন থেকে"}
+]);
+
+// --- LESSON 8 ---
+addData('vocab', 8, [
+  {w: "ハンサム[な]", r: "hansamu[na]", m: "সুদর্শন"},
+  {w: "きれい[な]", r: "kirei[na]", m: "সুন্দর"},
+  {w: "しずか[な]", r: "shizuka[na]", m: "শান্ত"},
+  {w: "にぎやか[な]", r: "nigiyaka[na]", m: "জমজমাট"},
+  {w: "ゆうめい[な]", r: "yuumei[na]", m: "বিখ্যাত"},
+  {w: "しんせつ[な]", r: "shinsetsu[na]", m: "দয়ালু"},
+  {w: "げんき[な]", r: "genki[na]", m: "স্বাস্থ্যবান"},
+  {w: "ひま[な]", r: "hima[na]", m: "অবসর"},
+  {w: "べんり[な]", r: "benri[na]", m: "সুবিধাজনক"},
+  {w: "すてき[な]", r: "suteki[na]", m: "চমৎকার"},
+  {w: "大きい", r: "ookii", m: "বড়"},
+  {w: "小さい", r: "chiisai", m: "ছোট"},
+  {w: "新しい", r: "atarashii", m: "নতুন"},
+  {w: "古い", r: "furui", m: "পুরাতন"},
+  {w: "いい(よい)", r: "ii(yoi)", m: "ভালো"},
+  {w: "悪い", r: "warui", m: "খারাপ"},
+  {w: "暑い", r: "atsui", m: "গরম"},
+  {w: "寒い", r: "samui", m: "ঠান্ডা"},
+  {w: "冷たい", r: "tsumetai", m: "ঠান্ডা"},
+  {w: "難しい", r: "muzukashii", m: "কঠিন"},
+  {w: "易しい", r: "yasashii", m: "সহজ"},
+  {w: "高い", r: "takai", m: "দামি/উঁচু"},
+  {w: "安い", r: "yasui", m: "সস্তা"},
+  {w: "低い", r: "hikui", m: "নিচু"},
+  {w: "面白い", r: "omoshiroi", m: "মজার"},
+  {w: "おいしい", r: "oishii", m: "সুস্বাদু"},
+  {w: "忙しい", r: "isogashii", m: "ব্যস্ত"},
+  {w: "楽しい", r: "tanoshii", m: "আনন্দদায়ক"},
+  {w: "白い", r: "shiroi", m: "সাদা"},
+  {w: "黒い", r: "kuroi", m: "কালো"},
+  {w: "赤い", r: "akai", m: "লাল"},
+  {w: "青い", r: "aoi", m: "নীল"}
+]);
+
+// --- LESSON 9 ---
+addData('vocab', 9, [
+  {w: "分かります", r: "wakarimasu", m: "বুঝতে পারা"},
+  {w: "あります", r: "arimasu", m: "আছে"},
+  {w: "好き[な]", r: "suki[na]", m: "পছন্দ"},
+  {w: "嫌い[な]", r: "kirai[na]", m: "অপছন্দ"},
+  {w: "上手[な]", r: "jouzu[na]", m: "দক্ষ"},
+  {w: "下手[な]", r: "heta[na]", m: "অদক্ষ"},
+  {w: "飲み物", r: "nomimono", m: "পানীয়"},
+  {w: "料理", r: "ryouri", m: "রান্না"},
+  {w: "スポーツ", r: "supootsu", m: "খেলাধুলা"},
+  {w: "野球", r: "yakyuu", m: "বেসবল"},
+  {w: "ダンス", r: "dansu", m: "নাচ"},
+  {w: "旅行", r: "ryokou", m: "ভ্রমণ"},
+  {w: "音楽", r: "ongaku", m: "সংগীত"},
+  {w: "歌", r: "uta", m: "গান"},
+  {w: "クラシック", r: "kurashikku", m: "ক্লাসিক্যাল"},
+  {w: "ジャズ", r: "jazu", m: "জাজ"},
+  {w: "コンサート", r: "konsaato", m: "কনসার্ট"},
+  {w: "カラオケ", r: "karaoke", m: "কারাওকে"},
+  {w: "歌舞伎", r: "kabuki", m: "কাবুকি"},
+  {w: "絵", r: "e", m: "ছবি"},
+  {w: "字", r: "ji", m: "অক্ষর"},
+  {w: "漢字", r: "kanji", m: "কাঞ্জি"},
+  {w: "ひらがな", r: "hiragana", m: "হিরাগানা"},
+  {w: "カタカナ", r: "katakana", m: "কাতাকানা"},
+  {w: "ローマジ", r: "roomaji", m: "রোমাজি"},
+  {w: "細かいお金", r: "komakai okane", m: "খুচরা টাকা"},
+  {w: "チケット", r: "chiketto", m: "টিকেট"},
+  {w: "時間", r: "jikan", m: "সময়"},
+  {w: "用事", r: "youji", m: "কাজ"},
+  {w: "約束", r: "yakusoku", m: "প্রতিশ্রুতি"},
+  {w: "あるばいと", r: "arubaito", m: "পার্টটাইম চাকরি"},
+  {w: "ご主人", r: "goshujin", m: "অন্যের স্বামী"},
+  {w: "夫/主人", r: "otto/shujin", m: "আমার স্বামী"},
+  {w: "奥さん", r: "okusan", m: "অন্যের স্ত্রী"},
+  {w: "妻/家内", r: "tsuma/kanai", m: "আমার স্ত্রী"},
+  {w: "子供", r: "kodomo", m: "শিশু"},
+  {w: "よく", r: "yoku", m: "প্রায়ই"},
+  {w: "だいたい", r: "daitai", m: "অধিকাংশ"},
+  {w: "たくさん", r: "takusan", m: "অনেক"},
+  {w: "少し", r: "sukoshi", m: "কম"},
+  {w: "全然", r: "zenzen", m: "একদমই না"},
+  {w: "早く", r: "hayaku", m: "দ্রুত"},
+  {w: "~kara", r: "~kara", m: "কারণ"},
+  {w: "どうして/なぜ", r: "doushite/naze", m: "কেন"}
+]);
+
+// --- LESSON 10 ---
+addData('vocab', 10, [
+  {w: "います", r: "imasu", m: "আছে"},
+  {w: "あります", r: "arimasu", m: "আছে"},
+  {w: "いろいろ[な]", r: "iroiro[na]", m: "বিভিন্ন"},
+  {w: "男の人", r: "otokonohito", m: "পুরুষ"},
+  {w: "女の人", r: "onnanohito", m: "মহিলা"},
+  {w: "男の子", r: "otokonoko", m: "ছেলে"},
+  {w: "女の子", r: "onnanoko", m: "মেয়ে"},
+  {w: "犬", r: "inu", m: "কুকুর"},
+  {w: "猫", r: "neko", m: "বিড়াল"},
+  {w: "パンダ", r: "panda", m: "পান্ডা"},
+  {w: "象", r: "zou", m: "হাতি"},
+  {w: "木", r: "ki", m: "গাছ"},
+  {w: "物", r: "mono", m: "জিনিস"},
+  {w: "電池", r: "denchi", m: "ব্যাটারি"},
+  {w: "箱", r: "hako", m: "বাক্স"},
+  {w: "スイッチ", r: "suicchi", m: "সুইচ"},
+  {w: "冷蔵庫", r: "reizouko", m: "ফ্রিজ"},
+  {w: "テーブル", r: "teeburu", m: "টেবিল"},
+  {w: "ベッド", r: "beddo", m: "বিছানা"},
+  {w: "棚", r: "tana", m: "তাক"},
+  {w: "ドア", r: "doa", m: "দরজা"},
+  {w: "窓", r: "mado", m: "জানালা"},
+  {w: "ポスト", r: "posuto", m: "ডাকবাক্স"},
+  {w: "ビル", r: "biru", m: "বিল্ডিং"},
+  {w: "ATM", r: "ATM", m: "এটিএম"},
+  {w: "コンビニ", r: "konbini", m: "সুবিধাজনক দোকান"},
+  {w: "公園", r: "kouen", m: "পার্ক"},
+  {w: "喫茶店", r: "kissaten", m: "কফি দোকান"},
+  {w: "本屋", r: "honya", m: "বইয়ের দোকান"},
+  {w: "~屋", r: "~ya", m: "~দোকান"},
+  {w: "乗り場", r: "noriba", m: "নির্দিষ্ট জায়গা"},
+  {w: "県", r: "ken", m: "অঞ্চল"},
+  {w: "上", r: "ue", m: "উপরে"},
+  {w: "下", r: "shita", m: "নিচে"},
+  {w: "前", r: "mae", m: "সামনে"},
+  {w: "後ろ", r: "ushiro", m: "পিছনে"},
+  {w: "右", r: "migi", m: "ডানে"},
+  {w: "左", r: "hidari", m: "বামে"},
+  {w: "中", r: "naka", m: "মধ্যে"},
+  {w: "外", r: "soto", m: "বাইরে"},
+  {w: "隣", r: "tonari", m: "পাশে"},
+  {w: "近く", r: "chikaku", m: "কাছে"},
+  {w: "間", r: "aida", m: "মাঝখানে"},
+  {w: "~や~【など】", r: "~ya~[nado]", m: "ইত্যাদি"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "[どうも] すみません", r: "[doumo] sumimasen", m: "ধন্যবাদ / দুঃখিত"},
+  {w: "ナンプラー", r: "nanpuraa", m: "নাম প্লা"},
+  {w: "コーナー", r: "koonaa", m: "কর্নার"},
+  {w: "一番~", r: "ichiban~", m: "সবচেয়ে"},
+  {w: "とうきょうディズニーランド", r: "toukyou dizuniirando", m: "টোকিও ডিজনিল্যান্ড"},
+  {w: "アジアストア", r: "ajiasutoa", m: "আশিয়া স্টোর"}
+]);
+// --- LESSON 11 ---
+addData('vocab', 11, [
+  {w: "います[子供が~]", r: "imasu[kodomoga~]", m: "আছে [বাচ্চা]"},
+  {w: "かかります", r: "kakakrimasu", m: "প্রয়োজন, নেওয়া"},
+  {w: "やすみます[会社を~]", r: "yasumimasu[kaishao~]", m: "ছুটি নেওয়া"},
+  {w: "ひとつ", r: "hitotsu", m: "একটি"},
+  {w: "ふたつ", r: "futatsu", m: "দুইটি"},
+  {w: "みっつ", r: "mittsu", m: "তিনটি"},
+  {w: "よっつ", r: "yottsu", m: "চারটি"},
+  {w: "いつつ", r: "itsutsu", m: "পাঁচটি"},
+  {w: "むっつ", r: "muttsu", m: "ছয়টি"},
+  {w: "ななつ", r: "nanatsu", m: "সাতটি"},
+  {w: "やっつ", r: "yattsu", m: "আটটি"},
+  {w: "ここのつ", r: "kokonotsu", m: "নয়টি"},
+  {w: "とお", r: "too", m: "দশটি"},
+  {w: "いくつ", r: "ikutsu", m: "কয়টি?"},
+  {w: "ひとり", r: "hitori", m: "একজন"},
+  {w: "ふたり", r: "futari", m: "দুইজন"},
+  {w: "~にん", r: "~nin", m: "~জন"},
+  {w: "~だい", r: "~dai", m: "~টি (যন্ত্রপাতি)"},
+  {w: "~まい", r: "~mai", m: "~টি (পাতলা জিনিস)"},
+  {w: "~かい", r: "~kai", m: "~বার"},
+  {w: "りんご", r: "ringo", m: "আপেল"},
+  {w: "みかん", r: "mikan", m: "কমলা"},
+  {w: "サンドイッチ", r: "sandoicchi", m: "স্যান্ডুইচ"},
+  {w: "カレー【ライス】", r: "karee [raisu]", m: "তরকারি [ভাত]"},
+  {w: "アイスクリーム", r: "aisukuriimu", m: "আইসক্রিম"},
+  {w: "切手", r: "kitte", m: "ডাকটিকেট"},
+  {w: "葉書", r: "hagaki", m: "পোস্টকার্ড"},
+  {w: "封筒", r: "fuutou", m: "খাম"},
+  {w: "両親", r: "ryoushin", m: "পিতা-মাতা"},
+  {w: "兄弟", r: "kyoudai", m: "ভাই-বোন"},
+  {w: "兄", r: "ani", m: "নিজের বড় ভাই"},
+  {w: "お兄さん", r: "oniisan", m: "অন্যের বড় ভাই"},
+  {w: "姉", r: "ane", m: "নিজের বড় বোন"},
+  {w: "お姉さん", r: "oneesan", m: "অন্যের বড় বোন"},
+  {w: "弟", r: "otouto", m: "নিজের ছোট ভাই"},
+  {w: "弟さん", r: "otoutosan", m: "অন্যের ছোট ভাই"},
+  {w: "妹", r: "imouto", m: "নিজের ছোট বোন"},
+  {w: "妹さん", r: "imoutosan", m: "অন্যের ছোট বোন"},
+  {w: "外国", r: "gaikoku", m: "বিদেশ"},
+  {w: "留学生", r: "ryuugakusei", m: "বিদেশি শিক্ষার্থী"},
+  {w: "クラス", r: "kurasu", m: "ক্লাস"},
+  {w: "~時間", r: "~jikan", m: "~ঘন্টা"},
+  {w: "~週間", r: "~shuukan", m: "~সপ্তাহ"},
+  {w: "~か月", r: "~kagetsu", m: "~মাস"},
+  {w: "~年", r: "~nen", m: "~বছর"},
+  {w: "〜ぐらい", r: "~gurai", m: "প্রায়"},
+  {w: "どのくらい", r: "donokurai", m: "কতক্ষণ"},
+  {w: "ぜんぶで", r: "zenbude", m: "সর্বমোট"},
+  {w: "みんな", r: "minna", m: "সকল"},
+  {w: "~だけ", r: "~dake", m: "শুধুমাত্র"},
+  {w: "かしこまりました", r: "kashikomarimashita", m: "অবশ্যই"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "いい天気ですね", r: "ii tenki desu ne", m: "সুন্দর আবহাওয়া"},
+  {w: "お出かけですか", r: "odekake desu ka", m: "বাইরে যাচ্ছেন?"},
+  {w: "行ってまいります", r: "itte mairimasu", m: "গিয়ে আসবো"},
+  {w: "ちょっと〜まで", r: "chotto ~ made", m: "একটু ~ পর্যন্ত"},
+  {w: "行っていらっしゃい", r: "itte irasshai", m: "গিয়ে আসুন"},
+  {w: "船便", r: "funabin", m: "সমুদ্র মেইল"},
+  {w: "エアメール【航空便】", r: "eameeru [koukuubin]", m: "এয়ারমেইল"},
+  {w: "お願いします", r: "onegaishimasu", m: "দয়া করে"},
+  {w: "オーストラリア", r: "oosutoraria", m: "অস্ট্রেলিয়া"}
+]);
+
+// --- LESSON 12 ---
+addData('vocab', 12, [
+  {w: "遊びます", r: "asobimasu", m: "খেলা করা"},
+  {w: "泳ぎます", r: "oyogimasu", m: "সাঁতার কাটা"},
+  {w: "迎えます", r: "mukaえます", m: "সাক্ষাৎ করতে যাওয়া"},
+  {w: "疲れます", r: "tsukaremasu", m: "ক্লান্ত হওয়া"},
+  {w: "結婚します", r: "kekkonshimasu", m: "বিয়ে করা"},
+  {w: "買い物します", r: "kaimonoshimasu", m: "কেনাকাটা করা"},
+  {w: "食事します", r: "shokujishimasu", m: "খাবার খাওয়া"},
+  {w: "散歩します", r: "sanposhimasu [kouen o~]", m: "হাঁটাহাটি করা"},
+  {w: "大変[な]", r: "taihen [na]", m: "কঠিন"},
+  {w: "欲しい", r: "hoshii", m: "চাওয়া"},
+  {w: "広い", r: "hiroi", m: "প্রশস্ত"},
+  {w: "狭い", r: "semai", m: "সরু"},
+  {w: "プール", r: "puuru", m: "সুইমিং পুল"},
+  {w: "川", r: "kawa", m: "নদী"},
+  {w: "美術", r: "bijutsu", m: "চারুকলা"},
+  {w: "釣り", r: "tsuri", m: "মাছ ধরা"},
+  {w: "スキー", r: "sukii", m: "স্কি"},
+  {w: "週末", r: "shuumatsu", m: "সপ্তাহান্ত"},
+  {w: "お正月", r: "oshougatsu", m: "নববর্ষ"},
+  {w: "~ごろ", r: "~goro", m: "প্রায়"},
+  {w: "なにか", r: "nanika", m: "কিছু"},
+  {w: "どこか", r: "dokoka", m: "কোথাও"},
+  {w: "練習", r: "renshuu", m: "অনুশীলনী"},
+  {w: "のどがかわきました", r: "nodo ga kawakimashita", m: "তৃষ্ণার্ত"},
+  {w: "おなかがすきました", r: "onaka ga sukimashita", m: "ক্ষুধার্ত"},
+  {w: "おなかがいっぱいです", r: "onaka ga ippai desu", m: "পেট ভর্তি"},
+  {w: "そうしましょう", r: "sou shimashou", m: "করা যাক"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "ご注文は?", r: "go-chuumon wa?", m: "অর্ডার নিতে পারি?"},
+  {w: "定食", r: "teishoku", m: "সেট খাবার"},
+  {w: "牛どん", r: "gyuudon", m: "গরুর মাংসের বাটি"},
+  {w: "少々お待ちください", r: "shoushou omachi kudasai", m: "একটু অপেক্ষা করুন"},
+  {w: "〜でございます", r: "~de gozaimasu", m: "সের এর ভদ্র ভাষা"},
+  {w: "別々に", r: "betsubetsu ni", m: "আলাদাভাবে"},
+  {w: "アキックス", r: "akikkusu", m: "আকিক্স"},
+  {w: "おはようテレビ", r: "ohayou terebi", m: "ওহায়ো টিভি"}
+]);
+
+// --- LESSON 13 ---
+addData('vocab', 13, [
+  {w: "点けます", r: "tsukemasu", m: "জ্বালানো"},
+  {w: "消します", r: "keshimasu", m: "নিভানো"},
+  {w: "開けます", r: "akemasu", m: "খোলা"},
+  {w: "閉めます", r: "shimemasu", m: "বন্ধ করা"},
+  {w: "急ぎます", r: "isogimasu", m: "তাড়াহুড়া করা"},
+  {w: "待ちます", r: "machimasu", m: "অপেক্ষা করা"},
+  {w: "持ちます", r: "mochimasu", m: "ধরা"},
+  {w: "取ります", r: "torimasu", m: "তোলা"},
+  {w: "手伝います", r: "tetsudaimasu", m: "সাহায্য করা"},
+  {w: "呼びます", r: "yobimasu", m: "ডাকা"},
+  {w: "話します", r: "hanashimasu", m: "কথা বলা"},
+  {w: "使います", r: "tsukaimasu", m: "ব্যবহার করা"},
+  {w: "止めます", r: "tomemasu", m: "থামানো"},
+  {w: "見せます", r: "misemasu", m: "দেখানো"},
+  {w: "教えます", r: "oshiemasu", m: "শিখানো/বলে দেওয়া"},
+  {w: "座ります", r: "suwarimasu", m: "বসা"},
+  {w: "立ちます", r: "tachimasu", m: "দাঁড়ানো"},
+  {w: "入ります", r: "hairimasu", m: "প্রবেশ করা"},
+  {w: "出ます", r: "demasu", m: "বের হওয়া"},
+  {w: "降ります", r: "furimasu", m: "বৃষ্টি পড়া"},
+  {w: "コピーします", r: "kopiishimasu", m: "কপি করা"},
+  {w: "電気", r: "denki", m: "বিদ্যুৎ"},
+  {w: "エアコン", r: "eakon", m: "এয়ার কন্ডিশনার"},
+  {w: "パスポート", r: "pasupooto", m: "পাসপোর্ট"},
+  {w: "名前", r: "namae", m: "নাম"},
+  {w: "住所", r: "juusho", m: "ঠিকানা"},
+  {w: "地図", r: "chizu", m: "মানচিত্র"},
+  {w: "塩", r: "shio", m: "লবণ"},
+  {w: "砂糖", r: "satou", m: "চিনি"},
+  {w: "問題", r: "mondai", m: "প্রশ্ন"},
+  {w: "答え", r: "kotae", m: "উত্তর"},
+  {w: "読み方", r: "yomikata", m: "পড়ার পদ্ধতি"},
+  {w: "まっすぐ", r: "massugu", m: "সোজা"},
+  {w: "ゆっくり", r: "yukkuri", m: "ধীরে ধীরে"},
+  {w: "早く", r: "hayaku", m: "দ্রুত"},
+  {w: "また", r: "mata", m: "আবার"},
+  {w: "あとで", r: "atode", m: "পরে"},
+  {w: "もうすこし", r: "mousukoshi", m: "আরও একটু"},
+  {w: "もう〜", r: "mou ~", m: "আরও"},
+  {w: "練習", r: "renshuu", m: "অনুশীলনী"},
+  {w: "さあ", r: "saa", m: "সা"},
+  {w: "あれ?", r: "are?", m: "আরে?"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "しんごうをみぎへまがってください", r: "shingou o migi e magatte kudasai", m: "সিগন্যালে ডান দিকে ঘুরুন"},
+  {w: "これでおねがいします", r: "kore de onegaishimasu", m: "এটা দিয়ে দেন"},
+  {w: "お釣り", r: "otsuri", m: "ফেরত টাকা"},
+  {w: "うめだ", r: "umeda", m: "উমেদা"},
+  {w: "みどりちょう", r: "midorichou", m: "মিদোরিচো"}
+]);
+
+// --- LESSON 14 ---
+addData('vocab', 14, [
+  {w: "置きます", r: "okimasu", m: "রাখা"},
+  {w: "作ります", r: "tsukurimasu", m: "তৈরি করা"},
+  {w: "売ります", r: "urimasu", m: "বিক্রি করা"},
+  {w: "知ります", r: "shirimasu", m: "জানা"},
+  {w: "住みます", r: "sumimasu", m: "বসবাস করা"},
+  {w: "研究します", r: "kenkyuushimasu", m: "গবেষণা করা"},
+  {w: "資料", r: "shiryou", m: "নথিপত্র"},
+  {w: "カタログ", r: "katarogu", m: "তালিকা"},
+  {w: "時刻表", r: "jikokuhyou", m: "সময়সূচী"},
+  {w: "服", r: "fuku", m: "পোশাক"},
+  {w: "製品", r: "seihin", m: "পণ্য"},
+  {w: "ソフト", r: "sofutowa", m: "সফটওয়্যার"},
+  {w: "電子辞書", r: "denshijisho", m: "ইলেকট্রনিক অভিধান"},
+  {w: "経済", r: "keizai", m: "অর্থনীতি"},
+  {w: "市役所", r: "shiyakusho", m: "সিটি অফিস"},
+  {w: "高校", r: "koukou", m: "কলেজ"},
+  {w: "歯医者", r: "haisha", m: "দাঁতের ডাক্তার"},
+  {w: "独身", r: "dokushin", m: "অবিবাহিত"},
+  {w: "すみません", r: "sumimasen", m: "মাফ করবেন"},
+  {w: "練習", r: "renshuu", m: "অনুশীলনী"},
+  {w: "皆さん", r: "minasan", m: "সকল"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "思い出します", r: "omoidashimasu", m: "মনে করা"},
+  {w: "いらっしゃいます", r: "irasshaimasu", m: "আছেন (সম্মান)"},
+  {w: "日本橋", r: "nipponbashi", m: "নিপ্পনবাশি"},
+  {w: "みんなのインタビ", r: "minna no intabyu", m: "মিন্না নো ইন্টাভিউ"}
+]);
+
+// --- LESSON 15 ---
+addData('vocab', 15, [
+  {w: "乗ります", r: "norimasu", m: "চড়া"},
+  {w: "降ります", r: "orimasu", m: "নামা"},
+  {w: "乗り換えます", r: "norikaemasu", m: "পরিবর্তন করা"},
+  {w: "浴びます", r: "abimasu", m: "গোসল করা"},
+  {w: "入れます", r: "iremasu", m: "ঢোকানো"},
+  {w: "出します", r: "dashimasu", m: "বের করা"},
+  {w: "下ろします", r: "oroshimasu", m: "তোলা"},
+  {w: "入ります", r: "hairimasu", m: "ভর্তি হওয়া"},
+  {w: "出ます", r: "demasu", m: "স্নাতক হওয়া"},
+  {w: "押します", r: "oshimasu", m: "চাপ দেওয়া"},
+  {w: "飲みます", r: "nomimasu", m: "পান করা"},
+  {w: "始めます", r: "hajimemasu", m: "শুরু করা"},
+  {w: "見学します", r: "kengakushimasu", m: "শিক্ষা সফর"},
+  {w: "電話します", r: "denwashimasu", m: "টেলিফোন করা"},
+  {w: "若い", r: "wakai", m: "তরুণ"},
+  {w: "長い", r: "nagai", m: "লম্বা"},
+  {w: "短い", r: "mijikai", m: "খাটো"},
+  {w: "明るい", r: "akarui", m: "উজ্জ্বল"},
+  {w: "暗い", r: "kurai", m: "অন্ধকার"},
+  {w: "体", r: "karada", m: "শরীর"},
+  {w: "頭", r: "atama", m: "মাথা"},
+  {w: "髪", r: "kami", m: "চুল"},
+  {w: "顔", r: "kao", m: "মুখ"},
+  {w: "目", r: "me", m: "চোখ"},
+  {w: "耳", r: "mimi", m: "কান"},
+  {w: "鼻", r: "hana", m: "নাক"},
+  {w: "口", r: "kuchi", m: "মুখ"},
+  {w: "歯", r: "ha", m: "দাঁত"},
+  {w: "お腹", r: "onaka", m: "পেট"},
+  {w: "足", r: "ashi", m: "পা"},
+  {w: "背", r: "se", m: "উচ্চতা"},
+  {w: "サービス", r: "saabisu", m: "সেবা"},
+  {w: "ジョギング", r: "jogingu", m: "জগিং"},
+  {w: "シャワー", r: "shawaa", m: "গোসল"},
+  {w: "緑", r: "midori", m: "সবুজ"},
+  {w: "お寺", r: "otera", m: "বৌদ্ধ মন্দির"},
+  {w: "神社", r: "jinja", m: "শিনতো মন্দির"},
+  {w: "一番", r: "ichiban", m: "~ নং"},
+  {w: "どうやって", r: "douyatte", m: "কিভাবে"},
+  {w: "どの~", r: "dono ~", m: "কোনটা"},
+  {w: "どれ", r: "dore", m: "কোনটি"},
+  {w: "練習", r: "renshuu", m: "অনুশীলনী"},
+  {w: "すごいですね", r: "sugoi desu ne", m: "দারুণ!"},
+  {w: "[いいえ。]まだまだです", r: "[iie.] madamada desu", m: "এখনো অনেক বাকি"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "おひきだしですか", r: "ohikidashi desu ka", m: "টাকা তুলবেন?"},
+  {w: "まず", r: "mazu", m: "সবার আগে"},
+  {w: "次に", r: "tsugi ni", m: "তারপর"},
+  {w: "キャッシュカード", r: "kyasshukaado", m: "নগদ কার্ড"},
+  {w: "暗証番号", r: "anshoubangou", m: "পিন"},
+  {w: "金額", r: "kingaku", m: "টাকার পরিমাণ"},
+  {w: "確認", r: "kakunin", m: "নিশ্চিতকরণ"},
+  {w: "ボタン", r: "botan", m: "বোতাম"},
+  {w: "JR", r: "JR", m: "জেআর"},
+  {w: "雪祭り", r: "yukimatsuri", m: "তুষার উৎসব"},
+  {w: "バンドン", r: "bandon", m: "বান্দুং"},
+  {w: "フランケン", r: "furanken", m: "ফ্রাঙ্কেন"},
+  {w: "ベラクルス", r: "berakurusu", m: "ভেরাক্রুজ"},
+  {w: "うめだ", r: "umeda", m: "উমেদা"},
+  {w: "大学前", r: "daigakumae", m: "বিশ্ববিদ্যালয়ের সামনে"}
+]);
+// --- LESSON 16 ---
+addData('vocab', 16, [
+  {w: "覚えます", r: "oboemasu", m: "মনে রাখা"},
+  {w: "忘れます", r: "wasuremasu", m: "ভুলে যাওয়া"},
+  {w: "無くします", r: "nakushimasu", m: "হারানো"},
+  {w: "払います", r: "haraimasu", m: "পরিশোধ করা"},
+  {w: "返します", r: "kaeshimasu", m: "ফিরিয়ে দেওয়া"},
+  {w: "出かけます", r: "dekakemasu", m: "বাইরে যাওয়া"},
+  {w: "脱ぎます", r: "nugimasu", m: "খুলে ফেলা"},
+  {w: "持って行きます", r: "motteikimasu", m: "নিয়ে যাওয়া"},
+  {w: "持って来ます", r: "mottekimasu", m: "নিয়ে আসা"},
+  {w: "心配します", r: "shinpaishimasu", m: "দুশ্চিন্তা করা"},
+  {w: "残業します", r: "zangyoushimasu", m: "অতিরিক্ত কাজ করা"},
+  {w: "出張します", r: "shucchoushimasu", m: "ব্যবসা ভ্রমণ"},
+  {w: "飲みます[くすりを~]", r: "nomimasu [kusuri o~]", m: "ঔষধ খাওয়া"},
+  {w: "入ります[おふろに~]", r: "hairimasu [ofuro ni~]", m: "গোসল করা"},
+  {w: "大切[な]", r: "taisetsu [na]", m: "গুরুত্বপূর্ণ"},
+  {w: "大丈夫[な]", r: "daijoubu [na]", m: "ঠিক আছে"},
+  {w: "危ない", r: "abunai", m: "বিপজ্জনক"},
+  {w: "禁煙", r: "kinen", m: "ধূমপান নিষিদ্ধ"},
+  {w: "保険証", r: "hokenshou", m: "বীমা কার্ড"},
+  {w: "熱", r: "netsu", m: "জ্বর"},
+  {w: "病気", r: "byouki", m: "অসুখ"},
+  {w: "薬", r: "kusuri", m: "ঔষধ"},
+  {w: "お風呂", r: "ofuro", m: "গোসল"},
+  {w: "上着", r: "uwagi", m: "জ্যাকেট"},
+  {w: "下着", r: "shitagi", m: "অন্তর্বাস"},
+  {w: "~までに", r: "~ madeni", m: "~ এর মধ্যে"},
+  {w: "ですから", r: "desukara", m: "সেজন্য"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "どうしましたか", r: "dou shimashita ka", m: "কি হয়েছে?"},
+  {w: "のどがいたいです", r: "nodo ga itai desu", m: "গলা ব্যথা"},
+  {w: "風邪", r: "kaze", m: "ঠান্ডা লাগা"},
+  {w: "それから", r: "sorekara", m: "তারপর"},
+  {w: "お大事に", r: "odaijini", m: "সুস্থ থাকুন"}
+]);
+
+// --- LESSON 17 ---
+addData('vocab', 17, [
+  {w: "できます", r: "dekimasu", m: "করতে পারা"},
+  {w: "洗います", r: "araimasu", m: "ধোয়া"},
+  {w: "引きます", r: "hikimasu", m: "বাজানো"},
+  {w: "歌います", r: "utaimasu", m: "গান গাওয়া"},
+  {w: "集めます", r: "atsumemasu", m: "সংগ্রহ করা"},
+  {w: "捨てます", r: "sutemasu", m: "ফেলা"},
+  {w: "変えます", r: "kaemasu", m: "পরিবর্তন করা"},
+  {w: "運転します", r: "untenshimasu", m: "চালানো"},
+  {w: "予約します", r: "yoyakushimasu", m: "সংরক্ষণ করা"},
+  {w: "ピアノ", r: "piano", m: "পিয়ানো"},
+  {w: "ーメートル", r: "~ meetoru", m: "মিটার"},
+  {w: "現金", r: "genkin", m: "নগদ"},
+  {w: "趣味", r: "shumi", m: "শখ"},
+  {w: "日記", r: "nikki", m: "ডায়েরি"},
+  {w: "お祈り", r: "oinori", m: "প্রার্থনা"},
+  {w: "課長", r: "kachou", m: "সেকশন প্রধান"},
+  {w: "部長", r: "buchou", m: "বিভাগ প্রধান"},
+  {w: "社長", r: "shachou", m: "কোম্পানির মালিক"},
+  {w: "動物", r: "doubutsu", m: "প্রাণী"},
+  {w: "馬", r: "uma", m: "ঘোড়া"},
+  {w: "インターネット", r: "intaanetto", m: "ইন্টারনেট"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "とくに", r: "tokuni", m: "বিশেষ করে"},
+  {w: "へえ", r: "hee", m: "সত্যি"},
+  {w: "それはおもしろいですね", r: "sore wa omoshiroi desu ne", m: "এটা মজার"},
+  {w: "なかなか", r: "nakanaka", m: "সহজে না"},
+  {w: "ほんとうですか", r: "hontou desu ka", m: "সত্যি?"},
+  {w: "ぜひ", r: "zehi", m: "অবশ্যই"},
+  {w: "ふるさと", r: "furusato", m: "ফুরুসাতো"},
+  {w: "ビートルズ", r: "biitoruzu", m: "বিটলস"},
+  {w: "あきはばら", r: "akihabara", m: "আকিহাবারা"}
+]);
+
+// --- LESSON 18 ---
+addData('vocab', 18, [
+  {w: "上ります", r: "noborimasu", m: "আরোহণ করা"},
+  {w: "泊まります", r: "tomarimasu", m: "থাকা"},
+  {w: "掃除します", r: "soujishimasu", m: "পরিষ্কার করা"},
+  {w: "洗濯します", r: "sentakushimasu", m: "কাপড় ধোয়া"},
+  {w: "なります", r: "narimasu", m: "হওয়া"},
+  {w: "眠い", r: "nemui", m: "ঘুমন্ত"},
+  {w: "強い", r: "tsuyoi", m: "শক্তিশালী"},
+  {w: "弱い", r: "yowai", m: "দুর্বল"},
+  {w: "練習", r: "renshuu", m: "অনুশীলনী"},
+  {w: "ゴルフ", r: "gorufu", m: "গলফ"},
+  {w: "相撲", r: "sumou", m: "সুমো"},
+  {w: "お茶", r: "ocha", m: "চা উৎসব"},
+  {w: "日", r: "hi", m: "দিন"},
+  {w: "調子", r: "choushi", m: "অবস্থা"},
+  {w: "一度", r: "ichido", m: "একবার"},
+  {w: "一度も", r: "ichidomo", m: "একবারও না"},
+  {w: "段々", r: "dandan", m: "ধীরে ধীরে"},
+  {w: "もうすぐ", r: "mousugu", m: "শীঘ্রই"},
+  {w: "おかげさまで", r: "okagesamade", m: "আপনার দয়ায়"},
+  {w: "でも", r: "demo", m: "কিন্তু"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "乾杯", r: "kanpai", m: "চিয়ার্স"},
+  {w: "ダイエット", r: "daietto", m: "ডায়েট"},
+  {w: "無理[な]", r: "muri [na]", m: "অসম্ভব"},
+  {w: "体にいい", r: "karada ni ii", m: "স্বাস্থ্যের জন্য ভালো"},
+  {w: "とうきょうスカイツリー", r: "toukyou sukaitsurii", m: "টোকিও স্কাই ট্রি"},
+  {w: "かつしかほくさい", r: "katsushika hokusai", m: "কাতসুশিকা হোকুসাই"}
+]);
+
+// --- LESSON 19 ---
+addData('vocab', 19, [
+  {w: "要ります", r: "irimasu", m: "প্রয়োজন"},
+  {w: "調べます", r: "shirabemasu", m: "অনুসন্ধান করা"},
+  {w: "修理します", r: "shuurishimasu", m: "মেরামত করা"},
+  {w: "僕", r: "boku", m: "আমি (informal)"},
+  {w: "君", r: "kimi", m: "তুমি (informal)"},
+  {w: "~君", r: "~ kun", m: "~কুন"},
+  {w: "うん", r: "un", m: "হ্যাঁ (informal)"},
+  {w: "ううん", r: "uun", m: "না (informal)"},
+  {w: "言葉", r: "kotoba", m: "শব্দ"},
+  {w: "着物", r: "kimono", m: "কিমোনো"},
+  {w: "ビザ", r: "biza", m: "ভিসা"},
+  {w: "初め", r: "hajime", m: "শুরু"},
+  {w: "終わり", r: "owari", m: "শেষ"},
+  {w: "こっち", r: "kocchi", m: "এইদিকে"},
+  {w: "そっち", r: "socchi", m: "ওদিকে"},
+  {w: "あっち", r: "acchi", m: "ঐদিকে"},
+  {w: "どっち", r: "docchi", m: "কোনদিকে"},
+  {w: "皆で", r: "minna de", m: "সবাই একসাথে"},
+  {w: "〜けど", r: "~ kedo", m: "কিন্তু (informal)"},
+  {w: "おなかがいっぱいです", r: "onaka ga ippai desu", m: "পেট ভরা"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "よかったら", r: "yokattara", m: "পছন্দ করলে"},
+  {w: "色々[な]", r: "iroiro [na]", m: "বিভিন্ন"}
+]);
+
+// --- LESSON 20 ---
+addData('vocab', 20, [
+  {w: "思います", r: "omoimasu", m: "মনে করা"},
+  {w: "言います", r: "iimasu", m: "বলা"},
+  {w: "勝ちます", r: "kachimasu", m: "জয় লাভ করা"},
+  {w: "負けます", r: "makemasu", m: "হারা"},
+  {w: "あります[おまつりが~]", r: "arimasu", m: "অনুষ্ঠিত হওয়া"},
+  {w: "役に立ちます", r: "yakunitachimasu", m: "উপকারী হওয়া"},
+  {w: "動きます", r: "ugokimasu", m: "চলা"},
+  {w: "辞めます", r: "yamemasu", m: "ছাড়া"},
+  {w: "気をつけます", r: "ki o tsukemasu", m: "সতর্ক থাকা"},
+  {w: "留学します", r: "ryuugakushimasu", m: "বিদেশে পড়া"},
+  {w: "無駄[な]", r: "muda [na]", m: "অকেজো"},
+  {w: "不便[な]", r: "fuben [na]", m: "অসুবিধাজনক"},
+  {w: "すごい", r: "sugoi", m: "দুর্দান্ত"},
+  {w: "本当", r: "hontou", m: "সত্য"},
+  {w: "嘘", r: "uso", m: "মিথ্যা"},
+  {w: "自動車", r: "jidousha", m: "গাড়ি"},
+  {w: "交通", r: "koutsuu", m: "ট্রাফিক"},
+  {w: "物価", r: "bukka", m: "মূল্য"},
+  {w: "放送", r: "housou", m: "সম্প্রচার"},
+  {w: "ニュース", r: "nyuusu", m: "সংবাদ"},
+  {w: "アニメ", r: "anime", m: "অ্যানিমে"},
+  {w: "マンガ", r: "manga", m: "কমিক"},
+  {w: "デザイン", r: "dezain", m: "ডিজাইন"},
+  {w: "夢", r: "yume", m: "স্বপ্ন"},
+  {w: "天才", r: "tensai", m: "প্রতিভাবান"},
+  {w: "試合", r: "shiai", m: "খেলা"},
+  {w: "意見", r: "iken", m: "মতামত"},
+  {w: "話", r: "hanashi", m: "কথা"},
+  {w: "地球", r: "chikyuu", m: "পৃথিবী"},
+  {w: "月", r: "tsuki", m: "চাঁদ"},
+  {w: "最近", r: "saikin", m: "ইদানিং"},
+  {w: "多分", r: "tabun", m: "হতে পারে"},
+  {w: "きっと", r: "kitto", m: "অবশ্যই"},
+  {w: "そんなに", r: "sonnani", m: "তেমন না"},
+  {w: "ほんとうに", r: "hontouni", m: "সত্যিই"},
+  {w: "~について", r: "~ ni tsuite", m: "~ সম্পর্কে"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "ひさしぶりです", r: "hisashiburi desu", m: "অনেক দিন পর"},
+  {w: "~でものみませんか", r: "~ demo nomimasen ka", m: "~ পান করবেন?"},
+  {w: "もちろん", r: "mochiron", m: "অবশ্যই"},
+  {w: "もうかえらないと", r: "mou kaeranaito", m: "এখন বাড়ি ফিরতে হবে"},
+  {w: "アインシュタイン", r: "ainshutain", m: "আইনস্টাইন"},
+  {w: "ガガーリン", r: "gagaarin", m: "গাগারিন"},
+  {w: "ガリレオ", r: "garireo", m: "গ্যালিলিও"},
+  {w: "キングぼく", r: "kingu boku", m: "মার্টিন লুথার কিং"},
+  {w: "フランクリン", r: "furankurin", m: "ফ্র্যাঙ্কলিন"},
+  {w: "かぐやひめ", r: "kaguyahime", m: "কাগুয়া হিমে"},
+  {w: "てんじんまつり", r: "tenjin matsuri", m: "তেনজিন উৎসব"},
+  {w: "よしのやま", r: "yoshinoyama", m: "ইয়োশিনো পর্বত"},
+  {w: "カンガルー", r: "kangaruu", m: "ক্যাঙ্গারু"},
+  {w: "キャプテン・クック", r: "kyaputen kukku", m: "ক্যাপ্টেন কুক"},
+  {w: "ヨーネン", r: "younen", m: "ইয়োনেন"}
+]);
+// --- LESSON 21 ---
+addData('vocab', 21, [
+  {w: "聞きます[先生に~]", r: "kikimasu [sensei ni ~]", m: "জিজ্ঞাসা করা"},
+  {w: "回します", r: "mawashimasu", m: "মোড় নেয়া"},
+  {w: "引きます", r: "hikimasu", m: "টান দেওয়া"},
+  {w: "変えます", r: "kaemasu", m: "পরিবর্তন করা"},
+  {w: "触ります[ドアに~]", r: "sawarimasu [doa ni ~]", m: "স্পর্শ করা"},
+  {w: "出ます[おつりが~]", r: "demasu [otsuri ga ~]", m: "পরিবর্তন আসা"},
+  {w: "歩きます[みちを~]", r: "arukimasu [michi o ~]", m: "হাঁটা"},
+  {w: "渡ります[はしを~]", r: "watarimasu [hashi o ~]", m: "পার হওয়া"},
+  {w: "寂しい", r: "sabishii", m: "একাকী"},
+  {w: "お湯", r: "oyu", m: "গরম পানি"},
+  {w: "音", r: "oto", m: "শব্দ"},
+  {w: "サイズ", r: "saizu", m: "সাইজ"},
+  {w: "故障", r: "koshou", m: "ভেঙ্গে পড়া"},
+  {w: "道", r: "michi", m: "রাস্তা"},
+  {w: "交差点", r: "kousaten", m: "ক্রসরোড"},
+  {w: "信号", r: "shingou", m: "ট্রাফিক সিগন্যাল"},
+  {w: "角", r: "kado", m: "কর্ণার"},
+  {w: "橋", r: "hashi", m: "ব্রিজ"},
+  {w: "駐車場", r: "chuushajou", m: "পার্কিং এলাকা"},
+  {w: "建物", r: "tatemono", m: "বিল্ডিং"},
+  {w: "何回も", r: "nankaimo", m: "অনেক বার"},
+  {w: "~目", r: "~ me", m: "~নাম্বার"},
+  {w: "聖徳太子", r: "shoutoku taishi", m: "প্রিন্স শোতোকু"},
+  {w: "法隆寺", r: "houryuuji", m: "হোরিয়্যুজি মন্দির"},
+  {w: "元気茶", r: "genkicha", m: "স্বাস্থ্য চা"},
+  {w: "本田駅", r: "honda eki", m: "হন্ডা স্টেশন"},
+  {w: "図書館前", r: "toshokanmae", m: "লাইব্রেরির সামনে"}
+]);
+
+// --- LESSON 22 ---
+addData('vocab', 22, [
+  {w: "くれます", r: "kuremasu", m: "দেয়া (আমাকে)"},
+  {w: "直します", r: "naoshimasu", m: "মেরামত করা"},
+  {w: "連れて行きます", r: "tsureteikimasu", m: "নিয়ে যাওয়া"},
+  {w: "連れて来ます", r: "tsuretekimasu", m: "নিয়ে আসা"},
+  {w: "送ります[ひとを~]", r: "okurimasu [hito o ~]", m: "সাথে যাওয়া"},
+  {w: "紹介します", r: "shoukaishimasu", m: "পরিচয় করানো"},
+  {w: "案内します", r: "annaishimasu", m: "দেখানো"},
+  {w: "説明します", r: "setsumeishimasu", m: "ব্যাখ্যা করা"},
+  {w: "おじいさん", r: "ojiisan", m: "দাদা"},
+  {w: "おじいちゃん", r: "ojiichan", m: "দাদা"},
+  {w: "おばあさん", r: "obaasan", m: "দাদী"},
+  {w: "おばあちゃん", r: "obaachan", m: "দাদী"},
+  {w: "準備", r: "junbi", m: "প্রস্তুতি"},
+  {w: "引っ越し", r: "hikkoshi", m: "বাড়ি পরিবর্তন"},
+  {w: "お菓子", r: "okashi", m: "মিষ্টি"},
+  {w: "ホームステイ", r: "hoomustei", m: "হোমস্টে"},
+  {w: "全部", r: "zenbu", m: "সব"},
+  {w: "自分で", r: "jibun de", m: "নিজে নিজে"},
+  {w: "他に", r: "hokani", m: "এছাড়াও"},
+  {w: "母の日", r: "haha no hi", m: "মা দিবস"}
+]);
+
+// --- LESSON 23 ---
+addData('vocab', 23, [
+  {w: "考えます", r: "kangaemasu", m: "চিন্তা করা"},
+  {w: "着きます[えきに~]", r: "tsukimasu [eki ni ~]", m: "পৌঁছানো"},
+  {w: "取ります[としを~]", r: "torimasu [toshi o ~]", m: "বয়স বাড়া"},
+  {w: "足ります", r: "tarimasu", m: "যথেষ্ট হওয়া"},
+  {w: "田舎", r: "inaka", m: "গ্রামের বাড়ি"},
+  {w: "大使館", r: "taishikan", m: "এম্বাসি"},
+  {w: "チャンス", r: "chansu", m: "সুযোগ"},
+  {w: "億", r: "oku", m: "শত মিলিয়ন"},
+  {w: "もし[~たら]", r: "moshi [~ tara]", m: "যদি"},
+  {w: "意味", r: "imi", m: "অর্থ"},
+  {w: "練習", r: "renshuu", m: "অনুশীলনী"},
+  {w: "もしもし", r: "moshimoshi", m: "হ্যালো (ফোন)"},
+  {w: "会話", r: "kaiwa", m: "কথা-বার্তা"},
+  {w: "転勤", r: "tenkin", m: "স্থানান্তর"},
+  {w: "事", r: "koto", m: "জিনিস"},
+  {w: "暇", r: "hima", m: "অবসর"},
+  {w: "色々お世話になりました", r: "iroiro osewa ni narimashita", m: "আপনার সাহায্যের জন্য ধন্যবাদ"},
+  {w: "頑張ります", r: "ganbarimasu", m: "সর্বোচ্চ চেষ্টা করা"},
+  {w: "どうぞお元気で", r: "douzo ogenki de", m: "সুস্থ থাকুন"},
+  {w: "ベトナム", r: "betonamu", m: "ভিয়েতনাম"}
+]);
+
+// --- LESSON 0 (DATES & MONTHS) ---
+addData('vocab', 0, [
+  {w: "1日", r: "tsuitachi", m: "১ তারিখ"},
+  {w: "2日", r: "futsuka", m: "২ তারিখ"},
+  {w: "3日", r: "mikka", m: "৩ তারিখ"},
+  {w: "4日", r: "yokka", m: "৪ তারিখ"},
+  {w: "5日", r: "itsuka", m: "৫ তারিখ"},
+  {w: "6日", r: "muika", m: "৬ তারিখ"},
+  {w: "7日", r: "nanoka", m: "৭ তারিখ"},
+  {w: "8日", r: "yooka", m: "৮ তারিখ"},
+  {w: "9日", r: "kokonoka", m: "৯ তারিখ"},
+  {w: "10日", r: "tooka", m: "১০ তারিখ"},
+  {w: "14日", r: "juuyokka", m: "১৪ তারিখ"},
+  {w: "20日", r: "hatsuika", m: "২০ তারিখ"},
+  {w: "24日", r: "nijuuyokka", m: "২৪ তারিখ"},
+  {w: "1月", r: "ichigatsu", m: "জানুয়ারি"},
+  {w: "2月", r: "nigatsu", m: "ফেব্রুয়ারি"},
+  {w: "3月", r: "sangatsu", m: "মার্চ"},
+  {w: "4月", r: "shigatsu", m: "এপ্রিল"},
+  {w: "5月", r: "gogatsu", m: "মে"},
+  {w: "6月", r: "rokugatsu", m: "জুন"},
+  {w: "7月", r: "shichigatsu", m: "জুলাই"},
+  {w: "8月", r: "hachigatsu", m: "আগস্ট"},
+  {w: "9月", r: "kugatsu", m: "সেপ্টেম্বর"},
+  {w: "10月", r: "juugatsu", m: "অক্টোবর"},
+  {w: "11月", r: "juuichigatsu", m: "নভেম্বর"},
+  {w: "12月", r: "juunigatsu", m: "ডিসেম্বর"},
+  {w: "何月", r: "nan-gatsu", m: "কোন মাস?"}
+]);
+// --- GRAMMAR PLUGIN: PART A ---
+addData('grammar', 3, [
+  {p: "N1 は どこ ですか", e: "কোনো স্থান বা বস্তু কোথায় তা জিজ্ঞাসা করতে।", ex: "しょくどう は どこ ですか (ক্যান্টিন কোথায়?)"},
+  {p: "こちら/そちら/あちら", e: "এখানে/সেখানে/ঐখানে (মার্জিত রূপ)।", ex: "エレベーター は あちら です (লিফট ঐদিকে।)"}
+]);
+
+addData('grammar', 4, [
+  {p: "今 ～時 ～分 です", e: "বর্তমান সময় বলতে ব্যবহৃত হয়।", ex: "いま ７じ １０ぷん です (এখন ৭টা ১০ বাজে।)"},
+  {p: "V-ます / V-ません", e: "বর্তমান বা ভবিষ্যৎ কাজের ধরণ।", ex: "あした はたらきます (আগামীকাল কাজ করব।)"}
+]);
+
+addData('grammar', 5, [
+  {p: "N (Place) へ いきます", e: "কোনো স্থানের দিকে যাওয়া বোঝাতে 'へ' পার্টিকেল বসে।", ex: "きょうと へ いきます (কিয়োটো যাব।)"},
+  {p: "いつ", e: "সময় জিজ্ঞাসা করতে (কবে/কখন)।", ex: "いつ にほん へ いきますか (কবে জাপান যাবেন?)"}
+]);
+// --- PHASE 1: GRAMMAR DATA (LESSONS 1-25) ---
+
+DB.grammar[1] = [
+  { p: "[N1] は [N2] です", e: "N1 হয় N2। সাধারণ পরিচয় দিতে ব্যবহৃত হয়। 'は' (wa) হলো টপিক মার্কার।", ex: "わたし は タニヤ です (আমি তানিয়া।)" },
+  { p: "[N1] は [N2] じゃありません", e: "'です' এর নেতিবাচক রূপ। (Formal: では ありません)", ex: "わたし は がくせい じゃありません (আমি ছাত্র নই।)" },
+  { p: "[Sentence] か", e: "বাক্যের শেষে 'か' যোগ করলে তা প্রশ্নবোধক হয়ে যায়।", ex: "ミラーさん は かいしゃいん ですか (মি. মিরার কি কোম্পানি কর্মচারী?)" },
+  { p: "[N] も", e: "'ও' (Also/Too) বোঝাতে 'は' এর বদলে 'も' বসে।", ex: "サントスさん も ブラジルじん です (সান্তোস সাহেবও ব্রাজিলিয়ান।)" },
+  { p: "[N1] の [N2]", e: "মালিকানা বা সম্পর্ক বোঝাতে 'の' (no) বসে।", ex: "わたし の ほん (আমার বই।)" }
+];
+
+DB.grammar[2] = [
+  { p: "これ / それ / あれ", e: "বস্তু নির্দেশ করে। এটা (কাছে), ওটা (একটু দূরে), সেটা (অনেক দূরে)।", ex: "বস্তু নির্দেশক সর্বনাম।" },
+  { p: "この [N] / その [N] / あの [N]", e: "'এই বইটি' বা 'ঐ ব্যক্তিটি' এভাবে Noun এর সাথে নির্দিষ্ট করে বলতে ব্যবহৃত হয়।", ex: "この ほん は わたし の です (এই বইটি আমার।)" },
+  { p: "そう です / そう じゃありません", e: "'হ্যাঁ, তাই' অথবা 'না, তা নয়' সংক্ষেপে উত্তর দিতে।", ex: "নিশ্চয়তা বা অস্বীকৃতি।" }
+];
+
+DB.grammar[3] = [
+  { p: "ここ / そこ / あそこ", e: "স্থান নির্দেশক: এখানে, ওখানে, ঐখানে।", ex: "স্থান নির্দেশক সর্বনাম।" },
+  { p: "[N] は [Place] です", e: "কোনো কিছু কোথায় আছে তা বলতে।", ex: "おてあらい は あそこ です (টয়লেট ঐখানে।)" },
+  { p: "どこ / どちら", e: "স্থান বা দিক জিজ্ঞেস করতে ব্যবহৃত হয়।", ex: "প্রশ্নবোধক স্থান নির্দেশক।" }
+];
+
+DB.grammar[4] = [
+  { p: "いま [Time] じ [Minute] ふん です", e: "সময় বলার নিয়ম। (যেমন: ４じ ５０ふん)", ex: "সময় বলার ফরম্যাট।" },
+  { p: "Verb ます / ました / ません / ませんでした", e: "বর্তমান(+) / অতীত(+) / বর্তমান(-) / অতীত(-)।", ex: "べんきょうしました (পড়েছিলাম)" },
+  { p: "[N (Time)] に [Verb]", e: "নির্দিষ্ট সময়ে কোনো কাজ করলে 'に' (ni) বসে।", ex: "６じ に おきます (৬ টায় উঠি।)" },
+  { p: "[N1] から [N2] まで", e: "থেকে... পর্যন্ত।", ex: "সময়ের ব্যাপ্তি।" }
+];
+
+DB.grammar[5] = [
+  { p: "[Place] へ いきます / きます / かえります", e: "কোথাও যাওয়া (Go), আসা (Come) বা ফেরা (Return)। 'へ' (e) দিক বোঝায়।", ex: "দিক নির্দেশক কণা।" },
+  { p: "どこ [へ] も いきません", e: "কোথাও যাবো না (সম্পূর্ণ নেতিবাচক)।", ex: "পূর্ণ নেতিবাচক।" },
+  { p: "[Vehicle] で いきます", e: "'দে' (で) কণা দিয়ে যানবাহনের মাধ্যম বোঝায়। (বাসে/ট্রেনে)।", ex: "যাতায়াতের মাধ্যম।" },
+  { p: "[Person] と [Verb]", e: "'と' (to) মানে 'সাথে'। কারও সাথে কিছু করা।", ex: "সঙ্গী বোঝাতে।" }
+];
+
+DB.grammar[6] = [
+  { p: "[N] を [Verb (Transitive)]", e: "'কে' বা 'টি' (Object marker)।", ex: "ジュース を のみます (জুস পান করি।)" },
+  { p: "[Place] で [Verb]", e: "কোনো স্থানে কাজ সম্পন্ন করা বোঝালে 'で' বসে।", ex: "ক্রিয়া সম্পাদনের স্থান।" },
+  { p: "いっしょに [Verb] ませんか", e: "'একসাথে কি (কাজটি) করবেন?' (কাউকে দাওয়াত দেওয়া)।", ex: "প্রস্তাব দেওয়া।" }
+];
+
+DB.grammar[7] = [
+  { p: "[Tool/Language] で [Verb]", e: "মাধ্যম।", ex: "はし で たべます (চপস্টিক দিয়ে খাই।)" },
+  { p: "[Person] に [N] を あげます / かします", e: "কাউকে কিছু দেওয়া (Age-masu) বা ধার দেওয়া।", ex: "প্রদান করা।" },
+  { p: "[Person] に [N] を もらいます / かりる", e: "কারও থেকে কিছু নেওয়া (Morai-masu) বা ধার নেওয়া।", ex: "গ্রহণ করা।" }
+];
+
+DB.grammar[8] = [
+  { p: "い-Adjective (যেমন: あつい - গরম)", e: "সরাসরি Noun এর আগে বসে। নেতিবাচক করতে 'い' বাদ দিয়ে 'くない' বসে।", ex: "বিশেষণ প্রয়োগ।" },
+  { p: "な-Adjective (যেমন: しずか - শান্ত)", e: "Noun এর আগে 'な' বসে। (しずかな まち - শান্ত শহর)।", ex: "বিশেষণ প্রয়োগ।" },
+  { p: "とても (খুব) / あまり (তেমন না)", e: "তীব্রতা বা দুর্বলতা বোঝাতে।", ex: "মাত্রাসূচক শব্দ।" }
+];
+
+DB.grammar[9] = [
+  { p: "[N] が すきです / きらいです", e: "পছন্দ/অপছন্দ। এখানে 'কে' এর বদলে 'が' (ga) বসে।", ex: "পছন্দ-অপছন্দ প্রকাশ।" },
+  { p: "[N] が あります / わかります", e: "থাকা বা বুঝতে পারা।", ex: "উপলব্ধি ও অস্তিত্ব।" },
+  { p: "から (কারণ)", e: "বাক্যের শেষে কারণ দর্শাতে।", ex: "কারণ সংযোগ।" }
+];
+
+DB.grammar[10] = [
+  { p: "[Place] に [Noun] が あります / います", e: "কোনো স্থানে কিছু আছে। (あります: বস্তু/গাছপালা; います: মানুষ/প্রাণী)", ex: "অস্তিত্ব প্রকাশ।" },
+  { p: "[N1 (Thing/Person)] は [Place] に あります / います", e: "নির্দিষ্ট ব্যক্তি বা বস্তু কোথায় আছে তা বলা।", ex: "অবস্থান জানানো।" }
+];
+
+DB.grammar[11] = [
+  { p: "[Noun] が [Counter] あります/います", e: "সংখ্যার পরে 'কে', 'টি', 'জন' বোঝাতে কাউন্টার বসে।", ex: "りんご を ひとつ たべました (১টি আপেল খেয়েছি।)" },
+  { p: "[Time Period] に [Frequency] [Verb]", e: "নির্দিষ্ট সময়ে কতবার কাজ করা হয়।", ex: "１しゅうかん に ２かい えいが を みます (১ সপ্তাহে ২ বার সিনেমা দেখি।)" },
+  { p: "[Time/Money] くらい/ぐらい", e: "'প্রায়' বা 'কাছাকাছি' বোঝাতে।", ex: "আনুমানিক পরিমাণ।" }
+];
+
+DB.grammar[12] = [
+  { p: "[Noun] は [Noun] より [Adj] です", e: "তুলনা করা (Comparison)। (N1, N2 এর চেয়ে...)", ex: "তুলনামূলক বাক্য।" },
+  { p: "[N1] と [N2] と どちらが [Adj] ですか", e: "দুটির মধ্যে কোনটি বেশি? উত্তর দিতে: [N] の ほうが [Adj] です।", ex: "নির্বাচনমূলক প্রশ্ন।" },
+  { p: "Past of い-Adj: 'い' বাদ দিয়ে 'かったです'", e: "বিশেষণের অতীত রূপ। (例: あつい → あつかったです - গরম ছিল)", ex: "বিশেষণের অতীত।" },
+  { p: "Past of な-Adj: শেষে 'でした'", e: "বিশেষণের অতীত রূপ। (例: しずか → しずか でした - শান্ত ছিল)", ex: "বিশেষণের অতীত।" }
+];
+
+DB.grammar[13] = [
+  { p: "[Noun] が ほしい です", e: "কোনো বস্তু 'চাই' বা পাওয়ার ইচ্ছা। (বই চাই, গাড়ি চাই)", ex: "আকাঙ্ক্ষা প্রকাশ।" },
+  { p: "[Verb (Masu form)] + たい です", e: "কোনো কাজ 'করতে চাই'। (たべます → たべたい - খেতে চাই)", ex: "কাজ করার ইচ্ছা।" },
+  { p: "[Place] へ [Verb (Masu form)] に いきます", e: "কোনো উদ্দেশ্যে কোথাও যাওয়া।", ex: "デパート へ かいもの に いきます (কেনাকাটা করতে যাচ্ছি।)" }
+];
+
+DB.grammar[14] = [
+  { p: "Verb Groups & て-form formation", e: "Group 1: い,ち,り → って | み,び,নি → んで | き → いて | ぎ → いで | し → して। Group 2: সরাসরি て। Group 3: します→して, きます→きて।", ex: "তে-ফর্ম রূপান্তর।" },
+  { p: "[Verb て-form] ください", e: "'দয়া করে (কাজটি) করুন।'", ex: "অনুরোধ।" },
+  { p: "[Verb て-form] います", e: "বর্তমানে কোনো কাজ 'চলছে' (Present Continuous)।", ex: "চলমান ক্রিয়া।" }
+];
+
+DB.grammar[15] = [
+  { p: "[Verb て-form] も いい です か", e: "'আমি কি (কাজটি) করতে পারি?' (অনুমতি চাওয়া)", ex: "অনুমতি প্রার্থনা।" },
+  { p: "[Verb て-form] は いけません", e: "'করা যাবে না' (নিষেধাজ্ঞা)", ex: "ここ で しゃしん を とって は いけません (এখানে ছবি তোলা নিষেধ।)" }
+];
+
+DB.grammar[16] = [
+  { p: "V1-te, V2-te, [V3]", e: "একের পর এক কাজ করা। (সকালে উঠে, নাস্তা করে, অফিসে যাই)", ex: "ধারাবাহিক ক্রিয়া।" },
+  { p: "[い-Adj] くて / [な-Adj] で", e: "দুটি বিশেষণকে জোড়া দেওয়া। (সস্তা এবং সুস্বাদু: やすくて、おいしい)", ex: "বিশেষণ সংযোগ।" },
+  { p: "[V て-form] から、[Verb]", e: "একটি কাজ শেষ করার 'পর' অন্য কাজ করা।", ex: "কাজ সমাপ্তির পর।" }
+];
+
+DB.grammar[17] = [
+  { p: "Nai-form Transformation", e: "Group 1: 'i' সাউন্ডকে 'a' সাউন্ড করে 'ない' যোগ। (かきます → かかない)", ex: "নাই-ফর্ম রূপান্তর।" },
+  { p: "[Verb ない-form] で ください", e: "'দয়া করে করবেন না।'", ex: "নিষেধ অনুরোধ।" },
+  { p: "[Verb ない-form] なければ なりません", e: "'অবশ্যই করতে হবে' (Must do)", ex: "বাধ্যবাধকতা।" },
+  { p: "[Verb ない-form] なくても いい です", e: "'না করলেও চলবে' (Don't have to)", ex: "প্রয়োজনহীনতা।" }
+];
+
+DB.grammar[18] = [
+  { p: "Dictionary Form (মূল রূপ)", e: "ডিকশনারিতে ভার্ব খুঁজে পাওয়ার রূপ। (Group 1: 'u' সাউন্ড দিয়ে শেষ হয়)", ex: "মূল ক্রিয়ার রূপ।" },
+  { p: "[V-Dictionary Form] こと が できます", e: "'আমি (কাজটি) করতে পারি/সক্ষম।'", ex: "সক্ষমতা প্রকাশ।" },
+  { p: "[V-Dictionary Form] まえに", e: "'(কাজটি) করার আগে।'", ex: "পূর্ববর্তী কাজ।" }
+];
+
+DB.grammar[19] = [
+  { p: "Ta-form (অতীত রূপ)", e: "ঠিক 'Te-form' এর মতো, শুধু 'te' এর জায়গায় 'ta' বসে।", ex: "অতীত ক্রিয়া রূপান্তর।" },
+  { p: "[Verb た-form] こと が あります", e: "'আমার (কাজটি) করার অভিজ্ঞতা আছে।' (যেমন: জাপান যাওয়ার অভিজ্ঞতা)", ex: "অভিজ্ঞতা প্রকাশ।" },
+  { p: "[V-ta] り、[V-ta] り します", e: "বিভিন্ন কাজের তালিকা দেওয়া (এটা করি, ওটা করি ইত্যাদি)", ex: "কাজের তালিকা।" }
+];
+
+DB.grammar[20] = [
+  { p: "Plain vs Polite Form", e: "বন্ধুবান্ধব বা পরিবারের সাথে কথা বলতে 'ます' এর বদলে 'Dictionary/Nai/Ta' ফর্ম ব্যবহার করা।", ex: "たべます (Polite) → たべる (Plain)" }
+];
+
+DB.grammar[21] = [
+  { p: "[Plain Form] と おもいます", e: "'আমি মনে করি যে...'। আপনার নিজস্ব মতামত প্রকাশ করতে ব্যবহৃত হয়।", ex: "あした は あめ が ふる と おもいます (আগামীকাল বৃষ্টি হবে মনে করি।)" },
+  { p: "[Sentence] と いいました", e: "'তিনি বলেছিলেন যে...'। কারো কথা উদ্ধৃত করতে ব্যবহৃত হয়।", ex: "উদ্ধৃতি।" },
+  { p: "[Verb/Adj Plain Form] でしょう？", e: "'...তাই না?'। যখন আপনি শ্রোতার কাছ থেকে নিশ্চয়তা বা সমর্থন আশা করেন।", ex: "নিশ্চয়তা চাওয়া।" }
+];
+
+DB.grammar[22] = [
+  { p: "[Verb Plain Form] + Noun", e: "জাপানিতে একটি পুরো বাক্য দিয়ে একটি Noun-কে বর্ণনা করা যায়। বাংলায় এটি 'যে/যা' দিয়ে কাজ করে।", ex: "わたし が かった ほん (আমার কেনা বইটি।)" },
+  { p: "[Modified Noun] は [Adj/Noun] です", e: "বিশেষিত Noun-টি বাক্যের সাবজেক্ট হিসেবে কাজ করে।", ex: "わたし が すんでいる まち は しずか です (আমি যে শহরে থাকি সেটি শান্ত।)" }
+];
+
+DB.grammar[23] = [
+  { p: "[V-Dictionary/Nai/Ta/Adj] とき、[Sentence]", e: "'যখন (কাজটি হয়/হয়েছিল)... তখন...'", ex: "ねるとき、「おやすみなさい」と いいます (শোবার সময় শুভরাত্রি বলি।)" },
+  { p: "[V-Dictionary Form] と、[Sentence]", e: "'যদি (এটি হয়), তবে (স্বাভাবিকভাবেই এটি ঘটবে)'। এটি প্রাকৃতিক নিয়ম বা যন্ত্রের কাজ বোঝাতে ব্যবহৃত হয়।", ex: "ボタン を おす と、おつり が でます (বোতাম চাপলে টাকা বের হয়।)" }
+];
+
+DB.grammar[24] = [
+  { p: "[Person] は [わたし] に [Noun] を くれます", e: "কেউ 'আমাকে' বা আমার পরিবারের কাউকে কিছু দিলে 'くれます' (Kuremasu) বসে।", ex: "প্রদান করা (আমাকে)।" },
+  { p: "[Verb て-form] あげます", e: "কারো জন্য কোনো কাজ (উপকার) করে দেওয়া।", ex: "উপকার করা।" },
+  { p: "[Verb て-form] もらいます", e: "কারো কাছ থেকে কোনো কাজ (উপকার) করিয়ে নেওয়া।", ex: "উপকার গ্রহণ।" },
+  { p: "[Verb て-form] くれます", e: "কেউ দয়া করে আমার জন্য কোনো কাজ করে দিলে।", ex: "উপকার করা (আমাকে)।" }
+];
+
+DB.grammar[25] = [
+  { p: "[Verb た-form] + ら、[Sentence]", e: "'যদি... তবে...'। এটি সবচেয়ে বেশি ব্যবহৃত 'If' কন্ডিশন।", ex: "おかね が あったら、りょこう します (টাকা থাকলে ভ্রমণ করব।)" },
+  { p: "[Verb て-form] も、[Sentence]", e: "'যদিও... তবুও...' (Even if)", ex: "あめ が ふっても、いきます (বৃষ্টি হলেও যাবো।)" }
+];
+// --- PHASE 2: KANJI DATA (DAYS 1-20) ---
+
+DB.kanji[1] = [
+  { k: "一", r: "Ichi", m: "এক", on: "イチ", kun: "ひと(つ)" },
+  { k: "二", r: "Ni", m: "দুই", on: "ニ", kun: "ふた(つ)" },
+  { k: "三", r: "San", m: "তিন", on: "サン", kun: "みっ(つ)" },
+  { k: "四", r: "Shi / Yon", m: "চার", on: "シ", kun: "よっ(つ), よん, よ" },
+  { k: "五", r: "Go", m: "পাঁচ", on: "ゴ", kun: "いつ(つ)" }
+];
+
+DB.kanji[2] = [
+  { k: "六", r: "Roku", m: "ছয়", on: "ロク", kun: "むっ(つ)" },
+  { k: "七", r: "Shichi / Nana", m: "সাত", on: "シチ", kun: "なな(つ), なな" },
+  { k: "八", r: "Hachi", m: "আট", on: "ハチ", kun: "やっ(つ)" },
+  { k: "九", r: "Kyuu / Ku", m: "নয়", on: "キュウ, ク", kun: "ここの(つ)" },
+  { k: "十", r: "Juu", m: "দশ", on: "ジュウ", kun: "とお" }
+];
+
+DB.kanji[3] = [
+  { k: "百", r: "Hyaku", m: "এক শত", on: "ヒャク", kun: "" },
+  { k: "千", r: "Sen", m: "হাজার", on: "セン", kun: "" },
+  { k: "万", r: "Man", m: "দশ হাজার", on: "マン", kun: "" },
+  { k: "円", r: "En", m: "ইয়েন / বৃত্ত", on: "エン", kun: "まる" },
+  { k: "口", r: "Kou, Ku", m: "মুখ", on: "コウ, ク", kun: "くち" }
+];
+
+DB.kanji[4] = [
+  { k: "目", r: "Moku", m: "চোখ", on: "モク", kun: "め" },
+  { k: "耳", r: "Ji", m: "কান", on: "ジ", kun: "みみ" },
+  { k: "手", r: "Shu", m: "হাত", on: "シュ", kun: "て" },
+  { k: "足", r: "Soku", m: "পা", on: "ソク", kun: "あし, た(りる)" },
+  { k: "力", r: "Ryoku", m: "শক্তি", on: "リョク", kun: "ちから" }
+];
+
+DB.kanji[5] = [
+  { k: "男", r: "Dan", m: "পুরুষ", on: "ダン", kun: "おとこ" },
+  { k: "女", r: "Jo", m: "নারী", on: "ジョ", kun: "おんな" },
+  { k: "子", r: "Shi", m: "শিশু", on: "シ", kun: "こ" },
+  { k: "父", r: "Fu", m: "বাবা", on: "フ", kun: "ちち" },
+  { k: "母", r: "Bo", m: "মা", on: "ボ", kun: "はは" }
+];
+
+DB.kanji[6] = [
+  { k: "人", r: "Jin, Nin", m: "মানুষ", on: "ジン, ニン", kun: "ひと" },
+  { k: "友", r: "Yuu", m: "বন্ধু", on: "ユウ", kun: "とも" },
+  { k: "名", r: "Mei", m: "নাম", on: "メイ", kun: "な" },
+  { k: "日", r: "Nichi", m: "দিন / সূর্য", on: "ニチ, ジツ", kun: "ひ, か" },
+  { k: "月", r: "Getsu", m: "চাঁদ / মাস", on: "ゲツ, ガツ", kun: "つき" }
+];
+
+DB.kanji[7] = [
+  { k: "火", r: "Ka", m: "আগুন", on: "カ", kun: "ひ" },
+  { k: "水", r: "Sui", m: "পানি", on: "スイ", kun: "みず" },
+  { k: "木", r: "Moku", m: "গাছ", on: "モク, ボク", kun: "き" },
+  { k: "金", r: "Kin", m: "টাকা / সোনা", on: "キン, コン", kun: "かね" },
+  { k: "土", r: "Do", m: "মাটি", on: "ド, ト", kun: "つち" }
+];
+
+DB.kanji[8] = [
+  { k: "山", r: "San", m: "পাহাড়", on: "サン", kun: "やま" },
+  { k: "川", r: "Sen", m: "নদী", on: "セン", kun: "かわ" },
+  { k: "田", r: "Den", m: "ধানক্ষেত", on: "デン", kun: "た" },
+  { k: "天", r: "Ten", m: "আকাশ / স্বর্গ", on: "テン", kun: "" },
+  { k: "気", r: "Ki", m: "উৎসাহ / বাতাস", on: "キ", kun: "" }
+];
+
+DB.kanji[9] = [
+  { k: "空", r: "Kuu", m: "আকাশ", on: "クウ", kun: "そら, あ(く)" },
+  { k: "雨", r: "U", m: "বৃষ্টি", on: "ウ", kun: "あめ" },
+  { k: "電", r: "Den", m: "বিদ্যুৎ", on: "デン", kun: "" },
+  { k: "車", r: "Sha", m: "গাড়ি", on: "シャ", kun: "くるま" },
+  { k: "校", r: "Kou", m: "স্কুল", on: "コウ", kun: "" }
+];
+
+DB.kanji[10] = [
+  { k: "学", r: "Gaku", m: "অধ্যয়ন", on: "ガク", kun: "まな(ぶ)" },
+  { k: "生", r: "Sei", m: "জীবন", on: "セイ, ショウ", kun: "い(きる), う(まれる)" },
+  { k: "先", r: "Sen", m: "আগে", on: "セン", kun: "さき" },
+  { k: "何", r: "Ka", m: "কি", on: "カ", kun: "なに, なん" }
+];
+
+DB.kanji[11] = [
+  { k: "時", r: "Toki", m: "সময়", on: "ジ", kun: "とき" },
+  { k: "間", r: "Aida", m: "মধ্যে", on: "カン", kun: "あいだ" },
+  { k: "今", r: "Ima", m: "এখন", on: "コン", kun: "いま" },
+  { k: "週", r: "Shuu", m: "সপ্তাহ", on: "シュウ", kun: "" },
+  { k: "年", r: "Toshi", m: "বছর", on: "ネン", kun: "とし" }
+];
+
+DB.kanji[12] = [
+  { k: "午", r: "Go", m: "মধ্যাহ্ন", on: "ゴ", kun: "" },
+  { k: "前", r: "Mae", m: "আগে", on: "ゼン", kun: "まえ" },
+  { k: "後", r: "Ato", m: "পরে", on: "ゴ, コウ", kun: "うし(ろ), あと" },
+  { k: "毎", r: "Mai", m: "প্রতিটি", on: "マイ", kun: "" },
+  { k: "高", r: "Takai", m: "উচ্চ / দামী", on: "コウ", kun: "たか(い)" }
+];
+
+DB.kanji[13] = [
+  { k: "安", r: "Yasui", m: "সস্তা", on: "アン", kun: "やす(い)" },
+  { k: "新", r: "Atarashii", m: "নতুন", on: "シン", kun: "あたら(しい)" },
+  { k: "古", r: "Furui", m: "পুরনো", on: "コ", kun: "ふる(ই)" },
+  { k: "長", r: "Nagai", m: "লম্বা", on: "チョウ", kun: "なが(い)" },
+  { k: "多", r: "Ooi", m: "অনেক", on: "タ", kun: "おお(い)" }
+];
+
+DB.kanji[14] = [
+  { k: "少", r: "Sukunai", m: "অল্প", on: "ショウ", kun: "すく(ない), すこ(し)" },
+  { k: "白", r: "Shiro", m: "সাদা", on: "ハク", kun: "しろ(い)" },
+  { k: "黒", r: "Kuro", m: "কালো", on: "コク", kun: "くろ(い)" },
+  { k: "赤", r: "Aka", m: "লাল", on: "セキ", kun: "あか(い)" },
+  { k: "青", r: "Ao", m: "নীল", on: "セイ", kun: "あお(い)" }
+];
+
+DB.kanji[15] = [
+  { k: "色", r: "Iro", m: "রং", on: "ショク", kun: "いろ" },
+  { k: "書", r: "Kaku", m: "লিখা", on: "ショ", kun: "か(く)" },
+  { k: "聞", r: "Kiku", m: "শোনা / জিজ্ঞেস করা", on: "ブン, モン", kun: "き(く)" },
+  { k: "話", r: "Hanasu", m: "বলতে", on: "ワ", kun: "はな(す)" },
+  { k: "言", r: "Iu", m: "বলা", on: "ゲン, ゴン", kun: "い(う)" }
+];
+
+DB.kanji[16] = [
+  { k: "読", r: "Yomu", m: "পড়া", on: "ドク", kun: "よ(む)" },
+  { k: "見", r: "Miru", m: "দেখা", on: "ケン", kun: "み(る)" },
+  { k: "行", r: "Iku", m: "যাওয়া", on: "コウ, ギョウ", kun: "い(く), おこな(う)" },
+  { k: "来", r: "Kuru", m: "আসা", on: "ライ", kun: "く(る)" },
+  { k: "帰", r: "Kaeru", m: "ফিরে আসা", on: "キ", kun: "かえ(る)" }
+];
+
+DB.kanji[17] = [
+  { k: "食", r: "Taberu", m: "খাওয়া", on: "ショク", kun: "た(べる)" },
+  { k: "飲", r: "Nomu", m: "পান করা", on: "イン", kun: "ন(মু)" },
+  { k: "買", r: "Kau", m: "কেনা", on: "バイ", kun: "か(う)" },
+  { k: "会", r: "Au", m: "দেখা করা", on: "カイ", kun: "あ(う)" },
+  { k: "店", r: "Mise", m: "দোকান", on: "テン", kun: "みせ" }
+];
+
+DB.kanji[18] = [
+  { k: "駅", r: "Eki", m: "স্টেশন", on: "エキ", kun: "" },
+  { k: "社", r: "Sha", m: "প্রতিষ্ঠান / মন্দির", on: "シャ", kun: "やしろ" },
+  { k: "道", r: "Michi", m: "রাস্তা", on: "ドウ", kun: "みち" },
+  { k: "国", r: "Kuni", m: "দেশ", on: "コク", kun: "くに" },
+  { k: "外", r: "Soto", m: "বাইরে", on: "ガイ", kun: "そと" }
+];
+
+DB.kanji[19] = [
+  { k: "北", r: "Kita", m: "উত্তর", on: "ホク", kun: "きた" },
+  { k: "南", r: "Minami", m: "দক্ষিণ", on: "ナン", kun: "みなみ" },
+  { k: "東", r: "Higashi", m: "পূর্ব", on: "トウ", kun: "ひがし" },
+  { k: "西", r: "Nishi", m: "পশ্চিম", on: "セイ, サイ", kun: "にし" },
+  { k: "左", r: "Hidari", m: "বাম", on: "サ", kun: "ひだり" }
+];
+
+DB.kanji[20] = [
+  { k: "右", r: "Migi", m: "ডান", on: "ウ", kun: "みぎ" },
+  { k: "中", r: "Naka", m: "ভিতরে", on: "チュウ", kun: "なか" },
+  { k: "上", r: "Ue", m: "উপরে", on: "ジョウ", kun: "うえ" },
+  { k: "下", r: "Shita", m: "নিচে", on: "カ, ゲ", kun: "した" }
+];
+
+// --- NAVIGATION & THEME LOGIC ---
+
+function toggleDarkMode() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  const icon = document.getElementById('themeIcon');
+ 
+  // Update icon visually
+  icon.className = isDark ? 'fas fa-sun dark:text-yellow-400' : 'fas fa-moon text-slate-600';
+ 
+  // Save preference for next time
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+}
+
+function goBack() {
+  // 1. Hide the back button
+  document.getElementById('backBtn').style.visibility = 'hidden';
+ 
+  // 2. Call your main home rendering function
+  renderHome();
+}
+
+// Helper to show button when moving away from home
+function showBack() {
+  document.getElementById('backBtn').style.visibility = 'visible';
+}
+  </script>
+</body>
+
+</html>
